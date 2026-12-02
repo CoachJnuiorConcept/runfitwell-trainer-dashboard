@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RunFitWell – Trainer availability</title>
+<style>
+/* ==========================================================================
+   STYLES – neutral gray/white. Green and red are the only status colors;
+   gray means "no data". The "now" line and header highlight stay neutral.
+   ========================================================================== */
+:root {
+  --bg: #f5f6f7; --panel: #ffffff; --ink: #1f2328; --muted: #656d76; --line: #d8dce0;
+  --free: #8fd3a8; --free-dark: #0d6b3a;
+  --busy: #e8827d;
+  --none: #dcdfe3;
+  --now: #1f2328;
+  --namew: 168px; --slotw: 46px; --rowh: 40px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20px; margin: 0; }
+h1 .sub { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+header.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+button, input[type=text], input[type=search], input[type=date] {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: #eef0f2; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+button.primary:hover:not(:disabled) { background: #3a4048; }
+:focus-visible { outline: 3px solid #4b5563; outline-offset: 1px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.toolbar .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.datelabel { color: var(--muted); }
+label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.muted { color: var(--muted); }
+.banner { border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line); background: var(--panel); }
+.banner.err { border-color: #d98a86; background: #fdf1f0; color: #7a1f1a; }
+.banner.snap { border-color: #b7bcc2; background: #eceef0; }
+.banner ul { margin: 4px 0 0 18px; padding: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.legend .item { display: inline-flex; gap: 6px; align-items: center; }
+.sw { display: inline-block; width: 18px; height: 14px; border-radius: 3px; position: relative; border: 1px solid rgba(0,0,0,.12); }
+.sw.f { background: var(--free); } .sw.b { background: var(--busy); } .sw.n { background: var(--none); }
+.sw.ov { background: var(--free); border: 0; }
+.sw.ov::after, td.cell.f.ov::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--free-dark);
+  border-radius: 2px; pointer-events: none; animation: pulse 2.2s ease-in-out infinite; }
+.sw.line { width: 2px; height: 16px; background: var(--now); border: 0; border-radius: 0; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+/* Respect reduced motion: keep the static distinct border, drop the pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .sw.ov::after, td.cell.f.ov::after { animation: none; opacity: 1; }
+}
+
+/* ===== grid (desktop / tablet) ===== */
+.grid-scroll { overflow: auto; max-height: calc(100vh - 230px); min-height: 160px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; }
+.grid-inner { position: relative; width: max-content; }
+table.grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+table.grid th, table.grid td { padding: 0; border-right: 1px solid #eceef0; border-bottom: 1px solid #eceef0; }
+th.name { position: sticky; left: 0; z-index: 3; background: var(--panel); text-align: left; width: var(--namew); min-width: var(--namew);
+  max-width: var(--namew); padding: 3px 8px; border-right: 1px solid var(--line); font-weight: 600; overflow: hidden; }
+th.name .tn { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+th.name .te { display: block; font-weight: 400; font-size: 11px; line-height: 1.25; color: #9b2c26; white-space: normal; }
+thead th, thead td { position: sticky; background: var(--panel); z-index: 4; }
+thead tr:first-child > * { top: 0; height: 28px; }
+thead tr.countrow > * { top: 28px; height: 26px; border-bottom: 1px solid var(--line); }
+thead th.name { z-index: 6; }
+th.slot { width: var(--slotw); min-width: var(--slotw); font-size: 11px; font-weight: 600; color: var(--muted); text-align: center;
+  white-space: nowrap; }
+th.slot.half { font-weight: 400; }
+th.slot.hr { border-left: 1px solid var(--line); }
+th.slot.now, td.count.now { background: #e3e6ea; color: var(--ink); box-shadow: inset 0 -3px 0 var(--now); }
+td.count { text-align: center; font-size: 12px; color: var(--muted); }
+td.count.ov { color: var(--free-dark); font-weight: 700; background: #e6f5ec; }
+td.count.ov.now { background: #cfe9da; }
+td.cell { height: var(--rowh); position: relative; }
+td.cell.f { background: var(--free); } td.cell.b { background: var(--busy); } td.cell.n { background: var(--none); }
+td.cell.hr { border-left: 1px solid rgba(0,0,0,.08); }
+td.cell.b { cursor: help; }
+.nowline { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--now); z-index: 2; pointer-events: none; }
+.nowline::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top-color: var(--now); border-bottom: 0; }
+.empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; padding: 28px; text-align: center; color: var(--muted); }
+
+/* ===== mobile list (below 640px) ===== */
+#mobileList { display: none; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.card h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card p { margin: 2px 0; }
+.card .lbl { font-weight: 600; }
+.card .lbl.f { color: var(--free-dark); } .card .lbl.b { color: #a12b24; }
+.card .err { color: #9b2c26; }
+.badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid transparent; }
+.badge.f { background: #e6f5ec; color: var(--free-dark); border-color: var(--free-dark); }
+.badge.b { background: #fdeceb; color: #a12b24; border-color: #a12b24; }
+.badge.n { background: var(--none); color: var(--muted); }
+.overlaps { background: var(--panel); border: 2px solid var(--free-dark); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.overlaps h2 { margin: 0 0 4px; font-size: 15px; }
+.overlaps ul { margin: 4px 0 0 18px; padding: 0; }
+.overlaps li { margin-bottom: 4px; }
+
+#tooltip { position: fixed; z-index: 50; background: #1f2328; color: #fff; border-radius: 6px; padding: 6px 9px; font-size: 12px;
+  max-width: 280px; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+#tooltip .tt-title { font-weight: 600; overflow-wrap: anywhere; }
+#tooltip .tt-time { color: #d0d4d9; margin-bottom: 3px; }
+#tooltip .tt-time:last-child { margin-bottom: 0; }
+
+details.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+details.panel > summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+.trainer-list { list-style: none; margin: 8px 0; padding: 0; }
+.trainer-list li { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid #eceef0; }
+.trainer-list .nm { font-weight: 600; flex: 0 1 200px; overflow: hidden; text-overflow: ellipsis; }
+.trainer-list .cid { color: var(--muted); flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+form.add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+form.add input { flex: 1 1 200px; min-width: 0; }
+.readme { line-height: 1.55; }
+.readme h2 { font-size: 16px; margin: 14px 0 4px; }
+.readme code, .readme pre { background: #eef0f2; border-radius: 4px; font-size: 12.5px; }
+.readme code { padding: 1px 4px; } .readme pre { padding: 8px 10px; overflow: auto; }
+button:disabled, select:disabled { opacity: .5; }
+.tag { font-size: 11px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+textarea.export { width: 100%; min-height: 120px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-top: 8px; }
+form.add { border-top: 1px solid var(--line); padding-top: 10px; }
+select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.pill { display: inline-block; font-size: 10.5px; font-weight: 500; line-height: 1.5; color: #4b5259; background: #eceef0;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+th.name .pill { display: table; margin-top: 1px; }
+
+/* ===== RESPONSIVE LAYOUT (CSS side) ===== */
+@media (max-width: 639px) {
+  .wrap { padding: 10px; }
+  .grid-scroll { display: none; }
+  #mobileList { display: block; }
+  :root { --namew: 130px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Trainer availability <span class="sub">RunFitWell · read-only view</span></h1>
+    <div class="group" id="authBox" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="authStatus" class="muted" aria-live="polite">Not signed in</span>
+      <button id="btnSignIn" class="primary" type="button">Sign in with Google</button>
+      <button id="btnSignOut" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner err" role="alert" hidden></div>
+
+  <section class="toolbar" aria-label="Controls">
+    <div class="group" role="group" aria-label="Date">
+      <button id="btnPrev" type="button" aria-label="Previous day">&larr;</button>
+      <input id="dateInput" type="date" aria-label="Selected date (up to one year ahead)">
+      <button id="btnNext" type="button" aria-label="Next day">&rarr;</button>
+      <button id="btnToday" type="button">Today</button>
+      <strong id="dateLabel"></strong>
+    </div>
+    <div class="group" role="group" aria-label="Filters">
+      <input id="search" type="search" placeholder="Search trainer name" aria-label="Search trainers by name" autocomplete="off">
+      <select id="typeFilter" aria-label="Filter by professional type"></select>
+      <label class="chk"><input id="hideNoData" type="checkbox"> Hide trainers with no data</label>
+    </div>
+    <div class="group" role="group" aria-label="Actions">
+      <button id="btnRefresh" type="button">Refresh</button>
+      <span id="lastUpdated" class="muted" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <div class="legend" aria-label="Legend">
+    <span class="item"><span class="sw f"></span> Free</span>
+    <span class="item"><span class="sw b"></span> Busy</span>
+    <span class="item"><span class="sw n"></span> No data</span>
+    <span class="item"><span class="sw ov"></span> Overlap (<span id="legendMin">2</span>+ trainers free)</span>
+    <span class="item"><span class="sw line"></span> Now</span>
+    <span class="item muted">Top row = number of trainers free</span>
+  </div>
+
+  <div id="emptyMsg" class="empty" hidden></div>
+  <div class="grid-scroll" id="gridScroll" tabindex="0" aria-label="Availability grid, scrolls horizontally">
+    <div class="grid-inner" id="gridInner"></div>
+  </div>
+  <div id="mobileList" aria-label="Availability list"></div>
+
+  <details class="panel" id="trainerPanel">
+    <summary>Trainers (<span id="trainerCount">0</span>)</summary>
+    <p class="muted" style="margin:6px 0">Trainers marked <span class="tag">shared roster</span> come from the <code>TRAINERS</code> list in the page's CONFIGURATION and are the same for everyone. Trainers marked <span class="tag">this browser</span> were added here and are stored only in this browser.</p>
+    <ul class="trainer-list" id="trainerList"></ul>
+    <div class="group" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button id="btnExport" type="button">Export roster</button>
+      <span class="muted">Outputs the merged roster as JSON to paste into <code>TRAINERS</code>, then redeploy.</span>
+    </div>
+    <div id="exportWrap" hidden>
+      <textarea id="exportBox" class="export" readonly aria-label="Roster JSON to paste into TRAINERS"></textarea>
+      <button id="btnExportCopy" type="button">Copy JSON</button> <span id="exportMsg" class="muted" role="status"></span>
+    </div>
+    <form class="add" id="addForm" autocomplete="off" aria-label="Add a trainer on this browser only">
+      <strong style="flex:1 1 100%">Add a trainer (local addition, this browser only)</strong>
+      <input id="addName" type="text" placeholder="Trainer name" aria-label="Trainer name" maxlength="60" required>
+      <input id="addCal" type="text" placeholder="Google email or calendar ID" aria-label="Google email or calendar ID" required>
+      <select id="addType" aria-label="Professional type" required></select>
+      <button class="primary" type="submit">Add on this browser</button>
+    </form>
+    <div id="addMsg" class="muted" role="status"></div>
+  </details>
+
+  <details class="panel readme" open id="readme">
+    <summary>README – setup, deploy and sharing</summary>
+
+    <h2>What this is</h2>
+    <p>A single-file, read-only dashboard of trainer availability, meant to be deployed as a static site at a fixed URL. The owner and each team member sign in once with their <b>own</b> Google account; the token stays in <b>their own browser's</b> localStorage and the page shows live data on every visit. There is no backend. Booking stays in GoHighLevel.</p>
+
+    <h2>1. Google Cloud setup (one time)</h2>
+    <ol>
+      <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> and create a project.</li>
+      <li>APIs &amp; Services &rarr; Library &rarr; enable <b>Google Calendar API</b>.</li>
+      <li>APIs &amp; Services &rarr; <b>OAuth consent screen</b>: choose an app name and support email and add the scope <code>https://www.googleapis.com/auth/calendar.readonly</code>. Keep the app in <b>Testing</b> and add the owner's Google email and <b>each team member's Google email</b> as <b>test users</b>. Note: user type <b>External</b> in Testing mode is capped at <b>100 test users</b>. If you use a <b>Google Workspace</b> organization, choose user type <b>Internal</b> instead: no test users are needed and everyone in the organization can sign in.</li>
+      <li>Credentials &rarr; Create credentials &rarr; <b>OAuth client ID</b> &rarr; type <b>Web application</b>. Under <b>Authorized JavaScript origins</b> add <b>both</b>:
+        <ul>
+          <li>the deployed origin, for example <code>https://your-site.netlify.app</code> or <code>https://username.github.io</code></li>
+          <li><code>http://localhost:8000</code> (for testing on your computer)</li>
+        </ul>
+        An origin has <b>no trailing slash and no path</b>. For GitHub Pages use only <code>https://username.github.io</code>, <b>not</b> the repository path (<code>/repo-name</code>).</li>
+      <li><code>file://</code> does not work for Google sign-in. To test locally run <code>python3 -m http.server 8000</code> in the folder and open <code>http://localhost:8000/</code>.</li>
+      <li>Copy the client ID and paste it into <code>CLIENT_ID</code> in the CONFIGURATION block at the top of the script.</li>
+    </ol>
+
+    <h2>2. Deploy in under 5 minutes</h2>
+    <p><b>Netlify Drop</b></p>
+    <ol>
+      <li>Rename this file to <code>index.html</code> and put it in a folder by itself.</li>
+      <li>Drag the folder to <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+      <li>Claim the site (free account) and rename the subdomain under Site configuration &rarr; Change site name, for example <code>https://rfw-availability.netlify.app</code>.</li>
+    </ol>
+    <p><b>GitHub Pages</b></p>
+    <ol>
+      <li>Create a repository and upload the file as <code>index.html</code>.</li>
+      <li>Settings &rarr; Pages &rarr; deploy from the <b>main</b> branch, <b>/ (root)</b> folder.</li>
+      <li>Copy the URL GitHub shows (<code>https://username.github.io/repo-name/</code>). The authorized origin is only <code>https://username.github.io</code>.</li>
+    </ol>
+    <p><b>After deploying</b>, add the site's origin to the OAuth client's Authorized JavaScript origins (step 1.4) and wait a few minutes for Google to apply it. Then each person opens the URL and clicks <b>Sign in with Google</b> once.</p>
+
+    <h2>3. Sign-in behavior</h2>
+    <ul>
+      <li>On load, a valid saved token is used and availability is fetched automatically.</li>
+      <li>Tokens last about one hour (browser-only sign-in has no refresh token). When one expires, the page tries a silent refresh (<code>requestAccessToken({prompt: ''})</code>). Browsers can block that when it was not triggered by a click; if it fails you will see "Session expired, sign in again" and the <b>Sign in with Google</b> button.</li>
+      <li><b>Sign out</b> revokes the token, removes it from this browser and clears the cached calendar data.</li>
+    </ul>
+
+    <h2>4. Trainer roster</h2>
+    <p>Each trainer has a <b>name</b>, a <b>Google email or calendar ID</b> and a <b>professional type</b> (Personal Trainer, Yoga Teacher or Wellness Coach; the list is <code>PROFESSIONAL_TYPES</code> in CONFIGURATION).</p>
+    <ul>
+      <li>The <b>shared roster</b> is the <code>TRAINERS</code> array in CONFIGURATION: <code>{ name: 'Jane Doe', calendarId: 'jane@gmail.com', type: 'Yoga Teacher' }</code>. Everyone who opens the deployed site sees it.</li>
+      <li>The in-page "Add a trainer" form is a <b>local addition</b>: it is stored only in that browser's localStorage (trainers saved before the type existed default to Personal Trainer).</li>
+      <li>The page merges both lists, deduped by calendar ID (the shared roster wins).</li>
+      <li><b>Updating the roster:</b> click <b>Export roster</b>, paste the JSON over the <code>TRAINERS</code> array and redeploy.</li>
+      <li>The type shows as a small label on each trainer and drives the <b>Type</b> filter. Overlap counts use only the trainers visible after all filters (search, type, hide no data). The date picker goes up to one year ahead of today.</li>
+    </ul>
+
+    <h2>5. Each trainer shares their calendar with every dashboard user</h2>
+    <p>Google Calendar is read <b>as the person signed in</b>, so a trainer must share their calendar with <b>every person who will use the dashboard</b> (the owner and each team member), not just the owner:</p>
+    <ol>
+      <li>In Google Calendar, open the trainer's calendar &rarr; <b>Settings and sharing</b>.</li>
+      <li><b>Share with specific people or groups</b> &rarr; add the owner's and each team member's Google email.</li>
+      <li>Permission: <b>See all event details</b>.</li>
+      <li><b>Finding the calendar ID:</b> it is usually the trainer's Gmail address. Otherwise open the same settings page and look under <b>Integrate calendar</b> &rarr; <b>Calendar ID</b>.</li>
+    </ol>
+    <p>The idea of a "project email" does not apply with OAuth (it is only for service accounts, which need a backend). If a trainer only shares <b>free/busy</b> information, events appear as "Busy" with no title and the tooltip shows just "Busy" and the time.</p>
+
+    <h2>Security note</h2>
+    <p>The <code>CLIENT_ID</code> is public by design (it is visible in any web app that uses Google sign-in). Only the listed test users can sign in, and each person sees only the calendars that were shared with their own Google account. No secret is stored in this file.</p>
+
+        <h2>Statuses</h2>
+    <p>A 30-minute slot is <b>busy</b> if any event overlaps it, except cancelled events, events marked "Free" (transparent) and events the trainer declined. All-day events make the whole day busy. A trainer with a failed or missing calendar shows <b>no data</b> (gray). <b>Overlap</b> = at least <code>OVERLAP_MIN</code> visible trainers free in the same slot.</p>
+  </details>
+</div>
+<div id="tooltip" role="tooltip" hidden></div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   CONFIGURATION
+   ========================================================================== */
+// >>> REPLACE THIS with your OAuth "Web application" client ID from Google Cloud Console <<<
+// (A client ID is public by design; it is not a secret.)
+const CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly'; // read-only
+const DAY_START_HOUR = 6;          // first column starts at 6 AM
+const DAY_END_HOUR = 22;           // last column ends at 10 PM
+const SLOT_MINUTES = 30;           // 32 columns for 6 AM - 10 PM
+const CACHE_TTL_MINUTES = 15;      // localStorage cache lifetime per date + calendar
+const TIMEZONE = 'America/Los_Angeles';
+const OVERLAP_MIN = 2;             // a slot is an "overlap" when this many visible trainers are free
+// Shared roster: everyone who opens the deployed page sees these trainers (merged with each browser's local additions).
+// Paste the output of the "Export roster" button here and redeploy. type must be one of PROFESSIONAL_TYPES.
+const TRAINERS = [
+  // { name: 'Jane Doe', calendarId: 'jane@gmail.com', type: 'Personal Trainer' },
+  // { name: 'Sam Lee',  calendarId: 'sam@example.com', type: 'Yoga Teacher' },
+];
+const PROFESSIONAL_TYPES = ['Personal Trainer', 'Yoga Teacher', 'Wellness Coach'];  // first one is the default for old entries
+const MAX_YEARS_AHEAD = 1;         // the date picker cannot go beyond today + this many years (in TIMEZONE)
+
+// Internal constants (no need to edit).
+const GAPI_SRC = 'https://apis.google.com/js/api.js';
+const GIS_SRC = 'https://accounts.google.com/gsi/client';
+const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
+const LS_TOKEN = 'rfw.token.v1';
+const LS_TRAINERS = 'rfw.trainers.v1';      // local additions only (the shared roster lives in TRAINERS)
+const LS_HINT = 'rfw.signedin.v1';          // remembers that this browser signed in before, to allow a silent refresh
+const SILENT_TIMEOUT_MS = 15000;
+const LS_CACHE_PREFIX = 'rfw.cache.v1|';
+const DEFAULT_TYPE = PROFESSIONAL_TYPES[0];
+const OVERLAP_THRESHOLD = Math.max(1, Math.floor(OVERLAP_MIN) || 2);
+
+/* ==========================================================================
+   TIME HELPERS (everything is computed in the configured timezone)
+   Events are normalized to "wall-clock minutes since local midnight" of the
+   selected date, so the grid and the cache share one simple model.
+   ========================================================================== */
+const viewTz = TIMEZONE;
+const GRID = makeGrid(DAY_START_HOUR, DAY_END_HOUR, SLOT_MINUTES);
+
+function makeGrid(startHour, endHour, slotMin) {
+  const startMin = startHour * 60, endMin = endHour * 60;
+  return { startMin, endMin, slotMin, count: Math.round((endMin - startMin) / slotMin) };
+}
+const fmtCache = {};
+function tzFormatter(tz) {
+  return fmtCache[tz] || (fmtCache[tz] = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+}
+function tzParts(ms, tz) {
+  const o = {};
+  for (const p of tzFormatter(tz).formatToParts(new Date(ms))) o[p.type] = p.value;
+  return { y: +o.year, mo: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute, s: +o.second };
+}
+const pad2 = n => String(n).padStart(2, '0');
+function partsDate(p) { return p.y + '-' + pad2(p.mo) + '-' + pad2(p.d); }
+function todayStr(tz) { return partsDate(tzParts(Date.now(), tz)); }
+function nowMinutes(tz) { const p = tzParts(Date.now(), tz); return p.h * 60 + p.mi + p.s / 60; }
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+// Latest selectable date: today (in tz) plus N calendar years; Feb 29 falls back to Feb 28.
+function maxDateStr(tz, years) {
+  const [y, m, d] = todayStr(tz).split('-').map(Number);
+  const ny = y + (years == null ? MAX_YEARS_AHEAD : years);
+  const dim = new Date(Date.UTC(ny, m, 0)).getUTCDate();
+  return ny + '-' + pad2(m) + '-' + pad2(Math.min(d, dim));
+}
+function clampDate(dateStr, tz) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '') || isNaN(Date.parse(dateStr + 'T00:00:00Z'))) return null;
+  const max = maxDateStr(tz);
+  return dateStr > max ? max : dateStr;
+}
+function tzOffsetMs(ms, tz) {
+  const p = tzParts(ms, tz);
+  return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000;
+}
+// Instant (ms) of local midnight for a date in a timezone; used for timeMin / timeMax.
+function zonedMidnightMs(dateStr, tz) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const guess = Date.UTC(y, m - 1, d);
+  let t = guess - tzOffsetMs(guess, tz);
+  t = guess - tzOffsetMs(t, tz);
+  return t;
+}
+// ISO timestamp -> minutes since local midnight of dateStr (clipped to 0..1440).
+function isoToMinutes(iso, dateStr, tz) {
+  const p = tzParts(Date.parse(iso), tz);
+  const ds = partsDate(p);
+  if (ds < dateStr) return 0;
+  if (ds > dateStr) return 1440;
+  return p.h * 60 + p.mi + p.s / 60;
+}
+function fmtMin(m) {
+  m = Math.round(m);
+  const h = Math.floor(m / 60) % 24, mi = m % 60;
+  return ((h % 12) || 12) + ':' + pad2(mi) + ' ' + (h < 12 ? 'AM' : 'PM');
+}
+function fmtRange(a, b) { return fmtMin(a) + ' – ' + fmtMin(b); }
+function fmtDateLabel(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' })
+    .format(new Date(Date.UTC(y, m - 1, d)));
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ==========================================================================
+   AVAILABILITY LOGIC (pure functions, tested with node)
+   ========================================================================== */
+function isDeclined(item, calendarId) {
+  const cid = String(calendarId || '').toLowerCase();
+  return (item.attendees || []).some(a => a.responseStatus === 'declined' &&
+    (a.self === true || (a.email || '').toLowerCase() === cid));
+}
+// Google event resource -> {s, e, t, ad} in minutes, or null when it must be ignored.
+function normalizeEvent(item, dateStr, tz, calendarId) {
+  if (!item || item.status === 'cancelled') return null;       // cancelled: ignore
+  if (item.transparency === 'transparent') return null;        // marked "Free": does not block
+  if (isDeclined(item, calendarId)) return null;               // trainer declined: ignore
+  let s, e, ad = false;
+  if (item.start && item.start.dateTime) {
+    s = isoToMinutes(item.start.dateTime, dateStr, tz);
+    e = isoToMinutes(item.end && item.end.dateTime ? item.end.dateTime : item.start.dateTime, dateStr, tz);
+  } else if (item.start && item.start.date) {                  // all-day: end date is exclusive
+    const endDate = (item.end && item.end.date) || addDays(item.start.date, 1);
+    if (!(item.start.date <= dateStr && dateStr < endDate)) return null;
+    s = 0; e = 1440; ad = true;
+  } else return null;
+  if (e <= 0 || s >= 1440) return null;
+  const title = typeof item.summary === 'string' && item.summary.trim() ? item.summary.trim() : null;
+  return { s, e, t: title, ad };
+}
+// One char per slot: 'b' busy if any event overlaps the slot, otherwise 'f' free.
+function computeSlots(events, grid) {
+  let out = '';
+  for (let i = 0; i < grid.count; i++) {
+    const ss = grid.startMin + i * grid.slotMin, se = ss + grid.slotMin;
+    const busy = events.some(ev => (ev.s < se && ev.e > ss) || (ev.s === ev.e && ev.s >= ss && ev.s < se));
+    out += busy ? 'b' : 'f';
+  }
+  return out;
+}
+
+/* ==========================================================================
+   OVERLAP HIGHLIGHTING
+   A slot is an "overlap" when OVERLAP_MIN or more *visible* trainers are free.
+   Always recomputed from the filtered list, so it follows search / hide-no-data.
+   ========================================================================== */
+function countFree(vms, grid) {
+  const counts = new Array(grid.count).fill(0);
+  for (const v of vms) for (let i = 0; i < grid.count; i++) if (v.slots[i] === 'f') counts[i]++;
+  return counts;
+}
+// Contiguous runs of overlap slots, for the mobile text list.
+function overlapWindows(vms, counts, min, grid) {
+  const out = [];
+  let i = 0;
+  while (i < grid.count) {
+    if (counts[i] < min) { i++; continue; }
+    let j = i;
+    while (j + 1 < grid.count && counts[j + 1] >= min) j++;
+    const through = [], partial = [];
+    for (const v of vms) {
+      let all = true, any = false;
+      for (let k = i; k <= j; k++) { if (v.slots[k] === 'f') any = true; else all = false; }
+      if (all) through.push(v.name); else if (any) partial.push(v.name);
+    }
+    const run = counts.slice(i, j + 1);
+    out.push({ from: grid.startMin + i * grid.slotMin, to: grid.startMin + (j + 1) * grid.slotMin,
+      min: Math.min.apply(null, run), max: Math.max.apply(null, run), through, partial });
+    i = j + 1;
+  }
+  return out;
+}
+function eventsAtSlot(vm, i, grid) {
+  if (!vm.events) return null;
+  const ss = grid.startMin + i * grid.slotMin, se = ss + grid.slotMin;
+  return vm.events.filter(ev => (ev.s < se && ev.e > ss) || (ev.s === ev.e && ev.s >= ss && ev.s < se));
+}
+function busyRun(vm, i, grid) {          // contiguous busy range around slot i (used when titles are not available)
+  let a = i, b = i;
+  while (a > 0 && vm.slots[a - 1] === 'b') a--;
+  while (b < grid.count - 1 && vm.slots[b + 1] === 'b') b++;
+  return [grid.startMin + a * grid.slotMin, grid.startMin + (b + 1) * grid.slotMin];
+}
+function slotRuns(slots) {               // 'ffbbn' -> [{st:'f',from:0,to:2}, ...]
+  const runs = [];
+  for (let i = 0; i < slots.length; i++) {
+    const last = runs[runs.length - 1];
+    if (last && last.st === slots[i]) last.to = i + 1; else runs.push({ st: slots[i], from: i, to: i + 1 });
+  }
+  return runs;
+}
+
+/* ==========================================================================
+   STATE
+   ========================================================================== */
+const state = {
+  date: null, trainers: [], results: {}, signedIn: false, tokenExpiresAt: 0,
+  lastUpdated: null, anyCached: false, loadSeq: 0, globalMsg: [],
+  local: [], refreshing: false,   // local roster additions; silent token refresh in progress
+  q: '', type: '', hideNoData: false
+};
+let view = { vis: [], counts: [], all: [] };
+let tokenClient = null, googleReady = false, expiryTimer = null, refreshTimer = null;
+const $ = id => document.getElementById(id);
+
+function lsGet(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+
+/* ==========================================================================
+   AUTHENTICATION
+   Google Identity Services (GIS) issues the OAuth access token (initTokenClient);
+   gapi.auth2 is deprecated and no longer works for new clients. We still use the
+   gapi *client* for Calendar v3 calls, so the GIS token is handed to it with
+   gapi.client.setToken().
+   ========================================================================== */
+function clientIdMissing() { return !CLIENT_ID || CLIENT_ID.indexOf('YOUR_CLIENT_ID') === 0; }
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true; s.onload = resolve;
+    s.onerror = () => reject(new Error('Could not load ' + src));
+    document.head.appendChild(s);
+  });
+}
+async function initGoogle() {
+  if (clientIdMissing()) {
+    setGlobalMsg('CLIENT_ID is not set. Edit the CONFIGURATION block at the top of this file and paste your OAuth client ID (see the README below).');
+    return;
+  }
+  try {
+    await Promise.all([loadScript(GAPI_SRC), loadScript(GIS_SRC)]);
+    await new Promise((resolve, reject) => gapi.load('client', { callback: resolve, onerror: reject, timeout: 10000, ontimeout: reject }));
+    await gapi.client.init({ discoveryDocs: [DISCOVERY_DOC] });
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID, scope: SCOPES, callback: onTokenResponse,
+      error_callback: onTokenError
+    });
+    googleReady = true;
+  } catch (e) {
+    setGlobalMsg('Network error: could not load Google scripts. Check your connection or ad blocker, then reload.');
+    return;
+  }
+  restoreToken();
+}
+// On load: valid token -> use it and auto-fetch; expired token (or earlier sign-in) -> try a silent refresh.
+function restoreToken() {
+  const t = lsGet(LS_TOKEN);
+  if (t && t.access_token && t.expires_at > Date.now() + 30000) { applyToken(t); loadAll(false); return; }
+  localStorage.removeItem(LS_TOKEN);
+  if (t || lsGet(LS_HINT)) trySilentRefresh();
+  else renderAll();
+}
+function applyToken(t) {
+  gapi.client.setToken({ access_token: t.access_token });   // hand the GIS token to the gapi client
+  state.signedIn = true;
+  state.tokenExpiresAt = t.expires_at;
+  clearTimeout(expiryTimer);
+  expiryTimer = setTimeout(onSessionExpired, Math.max(0, t.expires_at - Date.now() - 60000));   // refresh a minute early
+  setGlobalMsg(null);
+}
+// Silent refresh: no UI if the user is still signed in to Google and already consented.
+// If the browser blocks it or Google needs interaction, we fall back to the Sign in button.
+function trySilentRefresh() {
+  if (!tokenClient || state.refreshing) { if (!tokenClient) refreshFailed(); return; }
+  state.refreshing = true;
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(refreshFailed, SILENT_TIMEOUT_MS);
+  renderAll();
+  try { tokenClient.requestAccessToken({ prompt: '' }); } catch (e) { refreshFailed(); }
+}
+function refreshFailed() {
+  clearTimeout(refreshTimer);
+  state.refreshing = false; state.signedIn = false;
+  setGlobalMsg('Session expired, sign in again.');
+  renderAll();
+}
+function onTokenResponse(resp) {
+  clearTimeout(refreshTimer);
+  const wasSilent = state.refreshing;
+  state.refreshing = false;
+  if (!resp || resp.error) {
+    if (wasSilent) refreshFailed();
+    else setGlobalMsg('Sign-in failed: ' + (resp && (resp.error_description || resp.error) || 'unknown error'));
+    return;
+  }
+  if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(resp, SCOPES)) {
+    setGlobalMsg('Missing permission: the calendar.readonly scope was not granted.'); renderAll(); return;
+  }
+  const t = { access_token: resp.access_token, expires_at: Date.now() + (Number(resp.expires_in) || 3600) * 1000 };
+  lsSet(LS_TOKEN, t);
+  lsSet(LS_HINT, true);
+  applyToken(t);
+  loadAll(true);
+}
+function onTokenError(err) {
+  if (state.refreshing) { refreshFailed(); return; }
+  setGlobalMsg('Sign-in did not complete' + (err && err.type ? ' (' + err.type + ')' : '') + '. Try again.');
+}
+function onSessionExpired() {
+  if (state.refreshing) return;
+  state.signedIn = false;
+  try { gapi.client.setToken(null); } catch (e) { /* ignore */ }
+  localStorage.removeItem(LS_TOKEN);
+  trySilentRefresh();
+}
+function signIn() {
+  if (clientIdMissing()) { setGlobalMsg('CLIENT_ID is not set. Edit the CONFIGURATION block at the top of this file (see the README below).'); return; }
+  if (!tokenClient) { setGlobalMsg('Google sign-in is not ready yet. Wait a moment or reload the page.'); return; }
+  state.refreshing = false;
+  tokenClient.requestAccessToken({ prompt: '' });
+}
+function signOut() {
+  const t = lsGet(LS_TOKEN);
+  try { if (t && t.access_token && window.google) google.accounts.oauth2.revoke(t.access_token, () => {}); } catch (e) { /* ignore */ }
+  try { gapi.client.setToken(null); } catch (e) { /* ignore */ }
+  localStorage.removeItem(LS_TOKEN);
+  localStorage.removeItem(LS_HINT);
+  clearTimeout(expiryTimer); clearTimeout(refreshTimer);
+  cacheClearAll();                          // do not leave calendar data behind after sign-out
+  state.signedIn = false; state.refreshing = false; state.results = {}; state.lastUpdated = null; state.anyCached = false;
+  setGlobalMsg(null);
+  renderAll();
+}
+
+/* ==========================================================================
+   DATA FETCHING
+   ========================================================================== */
+function cacheKey(date, calId) { return LS_CACHE_PREFIX + TIMEZONE + '|' + date + '|' + calId; }
+function cacheGet(date, calId) {
+  const c = lsGet(cacheKey(date, calId));
+  if (c && Array.isArray(c.events) && Date.now() - c.t < CACHE_TTL_MINUTES * 60000) return c;
+  return null;
+}
+function cachePut(date, calId, events) { lsSet(cacheKey(date, calId), { t: Date.now(), events }); }
+function cacheRemove(date, calId) { try { localStorage.removeItem(cacheKey(date, calId)); } catch (e) { /* ignore */ } }
+function cacheKeys() { const k = []; for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n && n.indexOf(LS_CACHE_PREFIX) === 0) k.push(n); } return k; }
+function cacheClearAll() { cacheKeys().forEach(k => localStorage.removeItem(k)); }
+function cachePurgeExpired() {
+  cacheKeys().forEach(k => { const c = lsGet(k); if (!c || Date.now() - c.t >= CACHE_TTL_MINUTES * 60000) localStorage.removeItem(k); });
+}
+// Map an API / network failure to a short, human message.
+function describeError(err) {
+  const r = err && err.result && err.result.error;
+  const status = (err && err.status) || (r && r.code) || 0;
+  const reason = r && r.errors && r.errors[0] && r.errors[0].reason;
+  if (status === 404) return { status, msg: 'calendar not found or not shared with you' };
+  if (status === 401) return { status, msg: 'session expired, sign in again' };
+  if (status === 403 && /rateLimit|quota/i.test(reason || '')) return { status, msg: 'Google rate limit reached, try again in a minute' };
+  if (status === 403) return { status, msg: 'missing permission' };
+  if (!status || status < 0 || (r && r.code === -1)) return { status: 0, msg: 'network error, check your connection' };
+  return { status, msg: 'Google API error ' + status + (r && r.message ? ': ' + r.message : '') };
+}
+async function fetchEvents(calendarId, date) {
+  const timeMin = new Date(zonedMidnightMs(date, TIMEZONE)).toISOString();
+  const timeMax = new Date(zonedMidnightMs(addDays(date, 1), TIMEZONE)).toISOString();
+  const events = [];
+  let pageToken;
+  do {
+    const resp = await gapi.client.calendar.events.list({
+      calendarId, timeMin, timeMax, singleEvents: true, orderBy: 'startTime',
+      maxResults: 250, showDeleted: false, pageToken
+    });
+    for (const item of (resp.result.items || [])) {
+      const ev = normalizeEvent(item, date, TIMEZONE, calendarId);
+      if (ev) events.push(ev);
+    }
+    pageToken = resp.result.nextPageToken;
+  } while (pageToken);
+  return events;
+}
+// Never throws: always resolves to a result object so one bad calendar cannot break the others.
+async function loadTrainer(t, date, force) {
+  if (!force) {
+    const c = cacheGet(date, t.calendarId);
+    if (c) return { status: 'ok', events: c.events, fetchedAt: c.t, cached: true };
+  }
+  try {
+    const events = await fetchEvents(t.calendarId, date);
+    cachePut(date, t.calendarId, events);
+    return { status: 'ok', events, fetchedAt: Date.now(), cached: false };
+  } catch (err) {
+    const d = describeError(err);
+    return { status: 'error', error: d.msg, code: d.status };
+  }
+}
+async function loadAll(force) {
+  if (!state.signedIn) { renderAll(); return; }
+  if (Date.now() >= state.tokenExpiresAt) { onSessionExpired(); return; }
+  const seq = ++state.loadSeq, date = state.date, trainers = state.trainers.slice();
+  state.results = {};
+  trainers.forEach(t => { state.results[t.id] = { status: 'pending' }; });
+  renderAll();
+  if (force) trainers.forEach(t => cacheRemove(date, t.calendarId));   // refresh bypasses the cache
+  const results = await Promise.all(trainers.map(t => loadTrainer(t, date, force)));
+  if (seq !== state.loadSeq) return;                                  // a newer request superseded this one
+  state.results = {};
+  results.forEach((r, i) => { state.results[trainers[i].id] = r; });
+  const oks = results.filter(r => r.status === 'ok');
+  state.lastUpdated = oks.length ? Math.min.apply(null, oks.map(r => r.fetchedAt)) : Date.now();
+  state.anyCached = oks.some(r => r.cached);
+  if (results.some(r => r.code === 401)) { onSessionExpired(); return; }
+  renderAll();
+}
+
+/* ==========================================================================
+   SHARED ROSTER + LOCAL ADDITIONS
+   TRAINERS (CONFIGURATION) is the roster everybody sees after deploy. Trainers added in the
+   page are stored in this browser only (localStorage). Both lists are merged, deduped by calendarId.
+   ========================================================================== */
+function normalizeType(t) { return PROFESSIONAL_TYPES.indexOf(t) !== -1 ? t : DEFAULT_TYPE; }   // old entries -> default
+function mergeRoster(shared, local) {
+  const seen = new Set(), out = [];
+  [[shared, 'shared'], [local, 'local']].forEach(([list, source]) => {
+    (list || []).forEach(t => {
+      const cal = t && t.calendarId != null ? String(t.calendarId).trim() : '';
+      const name = t && t.name != null ? String(t.name).trim() : '';
+      const key = cal.toLowerCase();
+      if (!cal || !name || seen.has(key)) return;             // shared roster wins over a local duplicate
+      seen.add(key);
+      out.push({ id: 'c:' + key, name: name.slice(0, 60), calendarId: cal, type: normalizeType(t.type), source });
+    });
+  });
+  return out;
+}
+function rebuildRoster() { state.trainers = mergeRoster(TRAINERS, state.local); }
+function saveLocal() { lsSet(LS_TRAINERS, state.local.map(t => ({ name: t.name, calendarId: t.calendarId, type: t.type }))); }
+function exportRosterJson(trainers) {
+  return '[\n' + trainers.map(t => '  ' + JSON.stringify({ name: t.name, calendarId: t.calendarId, type: t.type })).join(',\n') + '\n]';
+}
+function fillTypeSelects() {
+  const opt = t => '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+  $('typeFilter').innerHTML = '<option value="">All types</option>' + PROFESSIONAL_TYPES.map(opt).join('');
+  $('addType').innerHTML = '<option value="" disabled selected>Professional type…</option>' + PROFESSIONAL_TYPES.map(opt).join('');
+}
+function addTrainer(name, calId, type) {
+  name = name.trim(); calId = calId.trim();
+  if (!name || !calId) return 'Enter both a name and a Google email or calendar ID.';
+  if (PROFESSIONAL_TYPES.indexOf(type) === -1) return 'Choose a professional type.';
+  if (/\s/.test(calId)) return 'The calendar ID cannot contain spaces.';
+  if (state.trainers.some(t => t.calendarId.toLowerCase() === calId.toLowerCase())) return 'That calendar is already in the roster.';
+  state.local.push({ name: name.slice(0, 60), calendarId: calId, type });
+  saveLocal();
+  rebuildRoster();
+  return null;
+}
+function removeTrainer(id) {
+  const t = state.trainers.find(x => x.id === id);
+  if (!t || t.source !== 'local' || !confirm('Remove ' + t.name + ' from this browser?')) return;
+  state.local = state.local.filter(x => x.calendarId.trim().toLowerCase() !== t.calendarId.toLowerCase());
+  delete state.results[id];
+  cacheKeys().filter(k => k.endsWith('|' + t.calendarId)).forEach(k => localStorage.removeItem(k));
+  saveLocal();
+  rebuildRoster();
+  renderTrainerPanel();
+  renderAll();
+}
+function renderTrainerPanel() {
+  $('trainerCount').textContent = state.trainers.length;
+  $('trainerList').innerHTML = state.trainers.map(t =>
+    '<li><span class="nm">' + esc(t.name) + '</span><span class="pill">' + esc(t.type) + '</span><span class="cid">' + esc(t.calendarId) + '</span>' +
+    (t.source === 'local'
+      ? '<span class="tag">this browser</span><button type="button" data-remove="' + esc(t.id) + '" aria-label="Remove ' + esc(t.name) + '">Remove</button>'
+      : '<span class="tag">shared roster</span>') + '</li>').join('') ||
+    '<li class="muted">No trainers yet.</li>';
+}
+
+/* ==========================================================================
+   FILTERS
+   ========================================================================== */
+function buildLiveVMs() {
+  return state.trainers.map(t => {
+    const r = state.results[t.id];
+    if (r && r.status === 'ok') return { id: t.id, name: t.name, type: t.type, slots: computeSlots(r.events, GRID), events: r.events, error: null, hasData: true };
+    return { id: t.id, name: t.name, type: t.type, slots: 'n'.repeat(GRID.count), events: null, hasData: false,
+      pending: !!(r && r.status === 'pending'), error: r && r.status === 'error' ? r.error : null };
+  });
+}
+function applyFilters(vms) {
+  const q = state.q.trim().toLowerCase();
+  // Overlap counts are computed from this filtered list only (search + type + hide-no-data).
+  return vms.filter(v => (!q || v.name.toLowerCase().indexOf(q) !== -1) &&
+    (!state.type || v.type === state.type) && (!state.hideNoData || v.hasData));
+}
+
+/* ==========================================================================
+   GRID RENDERING
+   ========================================================================== */
+function slotLabel(i) {
+  const m = GRID.startMin + i * GRID.slotMin;
+  if (m % 60 === 0) { const h = m / 60 % 24; return ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM'); }
+  return ':' + pad2(m % 60);
+}
+function stateWord(c) { return c === 'f' ? 'free' : c === 'b' ? 'busy' : 'no data'; }
+function renderGrid() {
+  const { vis, counts } = view, n = GRID.count;
+  let h = '<table class="grid" style="width:calc(var(--namew) + ' + n + ' * var(--slotw))"><thead><tr><th class="name" scope="col">Trainer</th>';
+  for (let i = 0; i < n; i++) {
+    const m = GRID.startMin + i * GRID.slotMin;
+    h += '<th scope="col" class="slot ' + (m % 60 === 0 ? 'hr' : 'half') + '" data-i="' + i + '" aria-label="' + esc(fmtMin(m)) + '">' + esc(slotLabel(i)) + '</th>';
+  }
+  h += '</tr><tr class="countrow"><th class="name" scope="row">Trainers free</th>';
+  for (let i = 0; i < n; i++) {
+    const ov = counts[i] >= OVERLAP_THRESHOLD;
+    h += '<td class="count' + (ov ? ' ov' : '') + '" data-i="' + i + '" aria-label="' + counts[i] + ' trainers free at ' + esc(fmtMin(GRID.startMin + i * GRID.slotMin)) + '">' + counts[i] + '</td>';
+  }
+  h += '</tr></thead><tbody>';
+  vis.forEach((v, r) => {
+    h += '<tr><th class="name" scope="row" title="' + esc(v.name + (v.error ? ' – ' + v.error : '')) + '"><span class="tn">' + esc(v.name) + '</span>' + (v.type ? '<span class="pill">' + esc(v.type) + '</span>' : '') +
+      (v.error ? '<span class="te">⚠ ' + esc(v.error) + '</span>' : v.pending ? '<span class="te muted" style="color:var(--muted)">loading…</span>' : '') + '</th>';
+    for (let i = 0; i < n; i++) {
+      const c = v.slots[i], m = GRID.startMin + i * GRID.slotMin;
+      const ov = c === 'f' && counts[i] >= OVERLAP_THRESHOLD;
+      let label = v.name + ', ' + fmtRange(m, m + GRID.slotMin) + ', ' + stateWord(c);
+      if (ov) label += ', overlap: ' + counts[i] + ' trainers free';
+      h += '<td class="cell ' + c + (ov ? ' ov' : '') + (m % 60 === 0 ? ' hr' : '') + '" data-r="' + r + '" data-i="' + i + '"' +
+        (c === 'b' ? ' tabindex="0"' : '') + ' aria-label="' + esc(label) + '"></td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table><div class="nowline" id="nowLine" hidden aria-hidden="true"></div>';
+  $('gridInner').innerHTML = h;
+}
+
+/* ==========================================================================
+   RESPONSIVE LAYOUT (JS side): vertical list per trainer below ~640px.
+   The CSS media query decides which of the grid / list is visible.
+   ========================================================================== */
+function rangesText(slots, ch) {
+  const rs = slotRuns(slots).filter(r => r.st === ch)
+    .map(r => fmtMin(GRID.startMin + r.from * GRID.slotMin) + '–' + fmtMin(GRID.startMin + r.to * GRID.slotMin));
+  return rs.length ? rs.join(', ') : 'none';
+}
+function renderMobile() {
+  const { vis, counts } = view;
+  let h = '';
+  const wins = overlapWindows(vis, counts, OVERLAP_THRESHOLD, GRID);
+  h += '<section class="overlaps" aria-label="Overlap windows"><h2>Overlap windows (' + OVERLAP_THRESHOLD + '+ trainers free)</h2>';
+  if (!wins.length) h += '<p class="muted" style="margin:0">None for the current filters.</p>';
+  else h += '<ul>' + wins.map(w =>
+    '<li><b>' + esc(fmtMin(w.from) + '–' + fmtMin(w.to)) + '</b>: ' + (w.min === w.max ? w.max : w.min + '–' + w.max) + ' free' +
+    (w.through.length ? '<br>Free throughout: ' + esc(w.through.join(', ')) : '') +
+    (w.partial.length ? '<br><span class="muted">Free part of the time: ' + esc(w.partial.join(', ')) + '</span>' : '') + '</li>').join('') + '</ul>';
+  h += '</section>';
+  vis.forEach(v => {
+    h += '<article class="card"><h3>' + esc(v.name) + (v.type ? ' <span class="pill">' + esc(v.type) + '</span>' : '') + ' <span class="badge" data-badge="' + esc(v.id) + '" hidden></span></h3>';
+    if (v.error) h += '<p class="err">⚠ ' + esc(v.error) + '</p>';
+    if (!v.hasData) h += '<p class="muted">' + (v.pending ? 'Loading…' : 'No data for this date.') + '</p>';
+    else h += '<p><span class="lbl f">Free:</span> ' + esc(rangesText(v.slots, 'f')) + '</p><p><span class="lbl b">Busy:</span> ' + esc(rangesText(v.slots, 'b')) + '</p>';
+    h += '</article>';
+  });
+  $('mobileList').innerHTML = h;
+}
+function emptyReason() {
+  if (!state.trainers.length) return 'No trainers yet. Add them to the TRAINERS list in CONFIGURATION, or open "Trainers" below to add one on this browser.';
+  if (state.refreshing && !Object.keys(state.results).length) return 'Refreshing your session…';
+  if (!state.signedIn && !Object.keys(state.results).length) return 'Sign in with Google to load availability.';
+  if (!view.vis.length) return 'No trainers match the current filters.';
+  return '';
+}
+
+/* ==========================================================================
+   CURRENT-TIME MARKER
+   Shown only when the selected date is today in the view timezone and the time is
+   inside the grid hours. Positioned proportionally inside its slot. Updated every minute.
+   ========================================================================== */
+function nowInfo() {
+  if (state.date !== todayStr(viewTz)) return null;
+  const m = nowMinutes(viewTz);
+  if (m < GRID.startMin || m >= GRID.endMin) return null;
+  const idx = Math.floor((m - GRID.startMin) / GRID.slotMin);
+  return { idx, frac: (m - GRID.startMin - idx * GRID.slotMin) / GRID.slotMin };
+}
+function updateNow() {
+  const info = nowInfo();
+  document.querySelectorAll('.now').forEach(el => el.classList.remove('now'));
+  const line = $('nowLine');
+  if (line) line.hidden = true;
+  if (info) {
+    const th = document.querySelector('th.slot[data-i="' + info.idx + '"]');
+    const cnt = document.querySelector('td.count[data-i="' + info.idx + '"]');
+    if (th) th.classList.add('now');
+    if (cnt) cnt.classList.add('now');
+    if (th && line && th.offsetWidth) {
+      const inner = $('gridInner').getBoundingClientRect(), r = th.getBoundingClientRect();
+      line.style.left = (r.left - inner.left + r.width * info.frac) + 'px';
+      line.hidden = false;
+      line.title = 'Now';
+    }
+  }
+  // Mobile badge: "Free now" / "Busy now" per trainer.
+  view.vis.forEach(v => {
+    const b = document.querySelector('[data-badge="' + v.id + '"]');
+    if (!b) return;
+    if (!info) { b.hidden = true; return; }
+    const c = v.slots[info.idx];
+    b.className = 'badge ' + c;
+    b.textContent = c === 'f' ? 'Free now' : c === 'b' ? 'Busy now' : 'No data now';
+    b.hidden = false;
+  });
+}
+
+/* ==========================================================================
+   TOOLTIP (busy cells only: event title and exact time, nothing else)
+   ========================================================================== */
+function tooltipHtml(vm, i) {
+  const evs = eventsAtSlot(vm, i, GRID);
+  if (evs && evs.length) {
+    let h = evs.slice(0, 4).map(ev => '<div class="tt-title">' + esc(ev.t || 'Busy') + '</div><div class="tt-time">' +
+      (ev.ad || (ev.s <= 0 && ev.e >= 1440) ? 'All day' : esc(fmtRange(ev.s, ev.e))) + '</div>').join('');
+    if (evs.length > 4) h += '<div class="tt-time">+' + (evs.length - 4) + ' more</div>';
+    return h;
+  }
+  const run = busyRun(vm, i, GRID);               // fallback when no event list is available: "Busy" and the busy range
+  return '<div class="tt-title">Busy</div><div class="tt-time">' + esc(fmtRange(run[0], run[1])) + '</div>';
+}
+function showTip(td) {
+  const vm = view.vis[+td.dataset.r];
+  if (!vm) return;
+  const tip = $('tooltip');
+  tip.innerHTML = tooltipHtml(vm, +td.dataset.i);
+  tip.hidden = false;
+  const r = td.getBoundingClientRect(), w = tip.offsetWidth, hgt = tip.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+  let y = r.top - hgt - 6; if (y < 8) y = r.bottom + 6;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { $('tooltip').hidden = true; }
+
+/* ==========================================================================
+   RENDER ORCHESTRATION + BANNERS
+   ========================================================================== */
+function setGlobalMsg(msg) { state.globalMsg = msg ? [msg] : []; if (document.readyState !== 'loading') renderBanner(); }
+function renderBanner() {
+  const msgs = state.globalMsg.slice();
+  const errs = Object.keys(state.results).map(k => state.results[k]).filter(r => r.status === 'error');
+  let extra = '';
+  if (errs.length) {
+    const by = {};
+    errs.forEach(r => { by[r.error] = (by[r.error] || 0) + 1; });
+    extra = '<ul>' + Object.keys(by).map(k => '<li>' + by[k] + '× ' + esc(k) + '</li>').join('') + '</ul>';
+    msgs.push(errs.length + ' of ' + state.trainers.length + ' calendars could not be loaded (see the rows marked ⚠):');
+  }
+  const b = $('banner');
+  b.hidden = !msgs.length;
+  b.innerHTML = msgs.map(m => '<div>' + esc(m) + '</div>').join('') + extra;
+}
+function renderToolbarState() {
+  $('legendMin').textContent = OVERLAP_THRESHOLD;
+  $('dateLabel').textContent = fmtDateLabel(state.date);
+  {
+    const max = maxDateStr(TIMEZONE);
+    $('dateInput').value = state.date;
+    $('dateInput').max = max;                         // picker limit: today + 1 year
+    $('btnNext').disabled = state.date >= max;
+    $('btnSignIn').hidden = state.signedIn;
+    $('btnSignOut').hidden = !state.signedIn;
+    $('btnRefresh').disabled = !state.signedIn;
+    $('authStatus').textContent = state.signedIn
+      ? 'Signed in · session until ' + new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, timeStyle: 'short' }).format(new Date(state.tokenExpiresAt))
+      : state.refreshing ? 'Refreshing session…' : 'Not signed in';
+    const pending = Object.keys(state.results).some(k => state.results[k].status === 'pending');
+    $('lastUpdated').textContent = pending ? 'Loading…' : state.lastUpdated
+      ? 'Last updated ' + new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, timeStyle: 'medium' }).format(new Date(state.lastUpdated)) + (state.anyCached ? ' (some from cache)' : '')
+      : '';
+  }
+}
+function renderAll() {
+  renderToolbarState();
+  renderBanner();
+  const all = buildLiveVMs();
+  const vis = applyFilters(all);
+  view = { all, vis, counts: countFree(vis, GRID) };
+  const reason = emptyReason();
+  $('emptyMsg').hidden = !reason;
+  $('emptyMsg').textContent = reason;
+  $('gridScroll').hidden = !!reason;
+  $('mobileList').hidden = !!reason;
+  if (!reason) { renderGrid(); renderMobile(); updateNow(); }
+  hideTip();
+}
+
+/* ==========================================================================
+   INIT / EVENT WIRING
+   ========================================================================== */
+function setDate(d) {
+  const c = clampDate(d, TIMEZONE);                   // typed dates beyond the limit are clamped
+  if (!c) { renderAll(); return; }                    // empty / invalid: restore the current date
+  state.date = c;
+  loadAll(false);
+  if (!state.signedIn) renderAll();
+}
+async function init() {
+  state.date = todayStr(TIMEZONE);
+  try { state.local = (lsGet(LS_TRAINERS) || []).filter(t => t && t.name && t.calendarId).map(t => ({ name: t.name, calendarId: t.calendarId, type: normalizeType(t.type) })); }
+  catch (e) { state.local = []; }
+  saveLocal();                                        // persist the default type for old entries
+  rebuildRoster();
+  cachePurgeExpired();
+  renderTrainerPanel();
+  $('trainerPanel').open = !state.trainers.length;
+  fillTypeSelects();
+
+  $('search').addEventListener('input', e => { state.q = e.target.value; renderAll(); });
+  $('typeFilter').addEventListener('change', e => { state.type = e.target.value; renderAll(); });
+  $('hideNoData').addEventListener('change', e => { state.hideNoData = e.target.checked; renderAll(); });
+  $('btnPrev').addEventListener('click', () => setDate(addDays(state.date, -1)));
+  $('btnNext').addEventListener('click', () => setDate(addDays(state.date, 1)));
+  $('btnToday').addEventListener('click', () => setDate(todayStr(TIMEZONE)));
+  $('dateInput').addEventListener('change', e => setDate(e.target.value));
+  $('btnRefresh').addEventListener('click', () => loadAll(true));
+  $('btnSignIn').addEventListener('click', signIn);
+  $('btnSignOut').addEventListener('click', signOut);
+  $('btnExport').addEventListener('click', () => {
+    $('exportBox').value = exportRosterJson(state.trainers);
+    $('exportWrap').hidden = false; $('exportMsg').textContent = '';
+    $('exportBox').focus(); $('exportBox').select();
+  });
+  $('btnExportCopy').addEventListener('click', async () => {
+    $('exportBox').select();
+    let ok = false;
+    try { await navigator.clipboard.writeText($('exportBox').value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+    $('exportMsg').textContent = ok ? 'Copied. Paste it over the TRAINERS array and redeploy.' : 'Select the text and copy it manually.';
+  });
+  $('addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const err = addTrainer($('addName').value, $('addCal').value, $('addType').value);
+    $('addMsg').textContent = err || 'Trainer added.';
+    if (err) return;
+    $('addName').value = ''; $('addCal').value = ''; $('addType').selectedIndex = 0;
+    renderTrainerPanel();
+    if (state.signedIn) loadAll(false); else renderAll();
+  });
+  $('trainerList').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) removeTrainer(b.dataset.remove); });
+
+  const grid = $('gridInner');
+  grid.addEventListener('mouseover', e => { const td = e.target.closest('td.cell.b'); if (td) showTip(td); else hideTip(); });
+  grid.addEventListener('mouseleave', hideTip);
+  grid.addEventListener('focusin', e => { const td = e.target.closest('td.cell.b'); if (td) showTip(td); });
+  grid.addEventListener('focusout', hideTip);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  $('gridScroll').addEventListener('scroll', hideTip);
+  window.addEventListener('resize', updateNow);
+
+  renderAll();
+  // Current-time marker: refresh every minute (and when the tab becomes visible again).
+  setInterval(updateNow, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    updateNow();
+    if (state.signedIn && Date.now() >= state.tokenExpiresAt - 60000) onSessionExpired();   // timers are throttled in background tabs
+  });
+
+  await initGoogle();
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+}
+</script>
+</body>
+</html>
