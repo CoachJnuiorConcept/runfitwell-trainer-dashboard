@@ -855,7 +855,7 @@ function adminAddTrainer(name, calId, type) {
   if (!name || !calId) return 'Enter both a name and a calendar ID.';
   if (PROFESSIONAL_TYPES.indexOf(type) === -1) return 'Choose a professional type.';
   if (/\s/.test(calId)) return 'The calendar ID cannot contain spaces.';
-  if (state.trainers.some(t => t.calendarId.toLowerCase() === calId.toLowerCase())) return 'That calendar is already in the roster.';
+  if (TRAINERS.some(t => t.calendarId.toLowerCase() === calId.toLowerCase())) return 'That calendar is already in the roster.';
   TRAINERS.push({ name: name.slice(0, 60), calendarId: calId, type: normalizeType(type) });
   rebuildRoster();
   renderAdminPanel(); renderTrainerPanel();
