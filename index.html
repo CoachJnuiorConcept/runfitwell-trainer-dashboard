@@ -191,14 +191,14 @@ th.name .pill { display: table; margin-top: 1px; }
 
   <details class="panel" id="trainerPanel">
     <summary>Trainers (<span id="trainerCount">0</span>)</summary>
-    <p class="muted" style="margin:6px 0">Trainers marked <span class="tag">shared roster</span> come from the <code>TRAINERS</code> list in the page's CONFIGURATION and are the same for everyone. Trainers marked <span class="tag">this browser</span> were added here and are stored only in this browser.</p>
+    <p class="muted" style="margin:6px 0">Trainers marked <span class="tag">shared roster</span> come from <code>roster.json</code> and are the same for everyone. Trainers marked <span class="tag">this browser</span> were added here and are stored only in this browser.</p>
     <ul class="trainer-list" id="trainerList"></ul>
     <div class="group" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button id="btnExport" type="button">Export roster</button>
-      <span class="muted">Outputs the merged roster as JSON to paste into <code>TRAINERS</code>, then redeploy.</span>
+      <span class="muted">Outputs the merged roster as JSON. Paste it into <code>roster.json</code> to share local trainers, then redeploy.</span>
     </div>
     <div id="exportWrap" hidden>
-      <textarea id="exportBox" class="export" readonly aria-label="Roster JSON to paste into TRAINERS"></textarea>
+      <textarea id="exportBox" class="export" readonly aria-label="Roster JSON to paste into roster.json"></textarea>
       <button id="btnExportCopy" type="button">Copy JSON</button> <span id="exportMsg" class="muted" role="status"></span>
     </div>
     <form class="add" id="addForm" autocomplete="off" aria-label="Add a trainer on this browser only">
@@ -211,11 +211,31 @@ th.name .pill { display: table; margin-top: 1px; }
     <div id="addMsg" class="muted" role="status"></div>
   </details>
 
+  <details class="panel" id="adminPanel" hidden>
+    <summary>Admin – shared roster</summary>
+    <p class="muted">Edits here update <code>roster.json</code> in the repo via the GitHub API. Needs a token with repo write access. The live site shows changes after the host republishes (GitHub Pages can take about a minute).</p>
+    <ul class="trainer-list" id="adminList"></ul>
+    <form class="add" id="adminForm" autocomplete="off">
+      <strong style="flex:1 1 100%">Add a shared trainer (not saved to GitHub until you click Save)</strong>
+      <input id="adminName" type="text" placeholder="Trainer name" aria-label="Trainer name" maxlength="60" required>
+      <input id="adminCal" type="text" placeholder="Google email or calendar ID" aria-label="Google email or calendar ID" required>
+      <select id="adminType" aria-label="Professional type" required></select>
+      <button class="primary" type="submit" id="btnAdminAdd">Add</button>
+    </form>
+    <div class="group" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="ghPat" type="password" autocomplete="new-password" placeholder="GitHub personal access token (repo scope)" aria-label="GitHub personal access token" style="flex:1 1 200px">
+      <button id="btnClearPat" type="button" hidden>Clear token</button>
+      <button id="btnSaveRoster" class="primary" type="button">Save roster to GitHub</button>
+    </div>
+    <p class="muted" id="patStatus" style="margin:6px 0 0"></p>
+    <div id="adminMsg" class="muted" role="status"></div>
+  </details>
+
   <details class="panel readme" open id="readme">
     <summary>README – setup, deploy and sharing</summary>
 
     <h2>What this is</h2>
-    <p>A single-file, read-only dashboard of trainer availability, meant to be deployed as a static site at a fixed URL. The owner and each team member sign in once with their <b>own</b> Google account; the token stays in <b>their own browser's</b> localStorage and the page shows live data on every visit. There is no backend. Booking stays in GoHighLevel.</p>
+    <p>A read-only dashboard of trainer availability (<code>index.html</code> plus <code>roster.json</code>), meant to be deployed as a static site at a fixed URL. The owner and each team member sign in once with their <b>own</b> Google account; the token stays in <b>their own browser's</b> localStorage and the page shows live data on every visit. There is no backend. Booking stays in GoHighLevel.</p>
 
     <h2>1. Google Cloud setup (one time)</h2>
     <ol>
@@ -235,13 +255,13 @@ th.name .pill { display: table; margin-top: 1px; }
     <h2>2. Deploy in under 5 minutes</h2>
     <p><b>Netlify Drop</b></p>
     <ol>
-      <li>Rename this file to <code>index.html</code> and put it in a folder by itself.</li>
+      <li>Put <code>index.html</code> and <code>roster.json</code> together in a folder by themselves.</li>
       <li>Drag the folder to <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
       <li>Claim the site (free account) and rename the subdomain under Site configuration &rarr; Change site name, for example <code>https://rfw-availability.netlify.app</code>.</li>
     </ol>
     <p><b>GitHub Pages</b></p>
     <ol>
-      <li>Create a repository and upload the file as <code>index.html</code>.</li>
+      <li>Create a repository and upload <code>index.html</code> and <code>roster.json</code> to its root.</li>
       <li>Settings &rarr; Pages &rarr; deploy from the <b>main</b> branch, <b>/ (root)</b> folder.</li>
       <li>Copy the URL GitHub shows (<code>https://username.github.io/repo-name/</code>). The authorized origin is only <code>https://username.github.io</code>.</li>
     </ol>
@@ -257,10 +277,13 @@ th.name .pill { display: table; margin-top: 1px; }
     <h2>4. Trainer roster</h2>
     <p>Each trainer has a <b>name</b>, a <b>Google email or calendar ID</b> and a <b>professional type</b> (Personal Trainer, Yoga Teacher or Wellness Coach; the list is <code>PROFESSIONAL_TYPES</code> in CONFIGURATION).</p>
     <ul>
-      <li>The <b>shared roster</b> is the <code>TRAINERS</code> array in CONFIGURATION: <code>{ name: 'Jane Doe', calendarId: 'jane@gmail.com', type: 'Yoga Teacher' }</code>. Everyone who opens the deployed site sees it.</li>
+      <li>The <b>shared roster</b> is <code>roster.json</code>, an array such as <code>[ { "name": "Jane Doe", "calendarId": "jane@gmail.com", "type": "Yoga Teacher" } ]</code>. The page fetches it on every load, so everyone who opens the deployed site sees it. If it is missing, invalid or empty, the page uses the <code>TRAINERS</code> fallback in CONFIGURATION (empty by default) and shows a message at the top.</li>
+      <li><b>Admin panel:</b> open the site with <code>#admin</code> at the end of the URL (or use any browser where a token is already saved). Add or remove shared trainers, then click <b>Save roster to GitHub</b>. This commits <code>roster.json</code> to the <code>main</code> branch with a GitHub token that has repo write access (a classic token with <code>repo</code> scope, or a fine-grained token with Contents read and write on this repository). Saving is blocked if <code>roster.json</code> did not load on the page, and nothing is written if <code>roster.json</code> changed on GitHub after the page loaded: reload, re-apply the change, then save again.</li>
+      <li>The token is stored only in the browser's localStorage. The <code>#admin</code> address only keeps the panel out of sight; the token is what allows changes. Use <b>Clear token</b> on shared computers.</li>
+      <li><b>Hosting note:</b> the admin Save writes to GitHub. A host that is not connected to the repository (for example a Netlify Drop folder) will not show the change until you upload <code>roster.json</code> again. GitHub Pages, or a Netlify site linked to the repository, updates automatically after a short publish delay.</li>
       <li>The in-page "Add a trainer" form is a <b>local addition</b>: it is stored only in that browser's localStorage (trainers saved before the type existed default to Personal Trainer).</li>
       <li>The page merges both lists, deduped by calendar ID (the shared roster wins).</li>
-      <li><b>Updating the roster:</b> click <b>Export roster</b>, paste the JSON over the <code>TRAINERS</code> array and redeploy.</li>
+      <li><b>Updating the roster without the admin panel:</b> click <b>Export roster</b>, paste the JSON over the contents of <code>roster.json</code> and redeploy.</li>
       <li>The type shows as a small label on each trainer and drives the <b>Type</b> filter. Overlap counts use only the trainers visible after all filters (search, type, hide no data). The date picker goes up to one year ahead of today.</li>
     </ul>
 
@@ -275,7 +298,7 @@ th.name .pill { display: table; margin-top: 1px; }
     <p>The idea of a "project email" does not apply with OAuth (it is only for service accounts, which need a backend). If a trainer only shares <b>free/busy</b> information, events appear as "Busy" with no title and the tooltip shows just "Busy" and the time.</p>
 
     <h2>Security note</h2>
-    <p>The <code>CLIENT_ID</code> is public by design (it is visible in any web app that uses Google sign-in). Only the listed test users can sign in, and each person sees only the calendars that were shared with their own Google account. No secret is stored in this file.</p>
+    <p>The <code>CLIENT_ID</code> is public by design (it is visible in any web app that uses Google sign-in). Only the listed test users can sign in, and each person sees only the calendars that were shared with their own Google account. No secret is stored in this file or in <code>roster.json</code>. A GitHub token for the admin panel is typed by the admin and kept only in that admin's browser. Anyone who can read the repository can read <code>roster.json</code>.</p>
 
         <h2>Statuses</h2>
     <p>A 30-minute slot is <b>busy</b> if any event overlaps it, except cancelled events, events marked "Free" (transparent) and events the trainer declined. All-day events make the whole day busy. A trainer with a failed or missing calendar shows <b>no data</b> (gray). <b>Overlap</b> = at least <code>OVERLAP_MIN</code> visible trainers free in the same slot.</p>
@@ -298,12 +321,13 @@ const SLOT_MINUTES = 30;           // 32 columns for 6 AM - 10 PM
 const CACHE_TTL_MINUTES = 15;      // localStorage cache lifetime per date + calendar
 const TIMEZONE = 'America/Los_Angeles';
 const OVERLAP_MIN = 2;             // a slot is an "overlap" when this many visible trainers are free
-// Shared roster: everyone who opens the deployed page sees these trainers (merged with each browser's local additions).
-// Paste the output of the "Export roster" button here and redeploy. type must be one of PROFESSIONAL_TYPES.
-const TRAINERS = [
-  // { name: 'Jane Doe', calendarId: 'jane@gmail.com', type: 'Personal Trainer' },
-  // { name: 'Sam Lee',  calendarId: 'sam@example.com', type: 'Yoga Teacher' },
-];
+// Shared roster: roster.json (next to this file) is fetched at runtime and is what everyone sees.
+// TRAINERS is only the fallback used when roster.json is missing, invalid or empty.
+const ROSTER_URL = 'roster.json';
+const GHPAT_LS = 'rfw.ghpat.v1';    // admin's GitHub token, stored only in this browser
+const GH_REPO = 'CoachJnuiorConcept/runfitwell-trainer-dashboard';
+const GH_BRANCH = 'main';
+const TRAINERS = [];
 const PROFESSIONAL_TYPES = ['Personal Trainer', 'Yoga Teacher', 'Wellness Coach'];  // first one is the default for old entries
 const MAX_YEARS_AHEAD = 1;         // the date picker cannot go beyond today + this many years (in TIMEZONE)
 
@@ -312,7 +336,7 @@ const GAPI_SRC = 'https://apis.google.com/js/api.js';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
 const LS_TOKEN = 'rfw.token.v1';
-const LS_TRAINERS = 'rfw.trainers.v1';      // local additions only (the shared roster lives in TRAINERS)
+const LS_TRAINERS = 'rfw.trainers.v1';      // local additions only (the shared roster lives in roster.json)
 const LS_HINT = 'rfw.signedin.v1';          // remembers that this browser signed in before, to allow a silent refresh
 const SILENT_TIMEOUT_MS = 15000;
 const LS_CACHE_PREFIX = 'rfw.cache.v1|';
@@ -492,6 +516,7 @@ const state = {
   date: null, trainers: [], results: {}, signedIn: false, tokenExpiresAt: 0,
   lastUpdated: null, anyCached: false, loadSeq: 0, globalMsg: [],
   local: [], refreshing: false,   // local roster additions; silent token refresh in progress
+  rosterLoaded: false, rosterSnapshot: null, rosterMsg: null,   // roster.json load state; snapshot guards admin saves
   q: '', type: '', hideNoData: false
 };
 let view = { vis: [], counts: [], all: [] };
@@ -699,8 +724,8 @@ async function loadAll(force) {
 
 /* ==========================================================================
    SHARED ROSTER + LOCAL ADDITIONS
-   TRAINERS (CONFIGURATION) is the roster everybody sees after deploy. Trainers added in the
-   page are stored in this browser only (localStorage). Both lists are merged, deduped by calendarId.
+   roster.json is the roster everybody sees after deploy (TRAINERS is the fallback). Trainers added in
+   the page are stored in this browser only (localStorage). Both lists are merged, deduped by calendarId.
    ========================================================================== */
 function normalizeType(t) { return PROFESSIONAL_TYPES.indexOf(t) !== -1 ? t : DEFAULT_TYPE; }   // old entries -> default
 function mergeRoster(shared, local) {
@@ -718,6 +743,39 @@ function mergeRoster(shared, local) {
   return out;
 }
 function rebuildRoster() { state.trainers = mergeRoster(TRAINERS, state.local); }
+function normalizeRoster(list) {
+  const seen = new Set(), out = [];
+  list.forEach(t => {
+    const name = t && t.name != null ? String(t.name).trim().slice(0, 60) : '';
+    const calendarId = t && t.calendarId != null ? String(t.calendarId).trim() : '';
+    const key = calendarId.toLowerCase();
+    if (!name || !calendarId || seen.has(key)) return;
+    seen.add(key);
+    out.push({ name, calendarId, type: normalizeType(t.type) });
+  });
+  return out;
+}
+function parseRosterText(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { throw new Error('roster.json is not valid JSON'); }
+  if (!Array.isArray(data)) throw new Error('roster.json is not an array');
+  return normalizeRoster(data);
+}
+async function fetchSharedRoster() {
+  try {
+    const resp = await fetch(ROSTER_URL, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const valid = parseRosterText(await resp.text());
+    state.rosterLoaded = true;
+    state.rosterSnapshot = JSON.stringify(valid);
+    state.rosterMsg = null;
+    if (valid.length) { TRAINERS.length = 0; valid.forEach(t => TRAINERS.push(t)); }
+    return true;
+  } catch (e) {
+    state.rosterMsg = 'Could not load roster.json (' + e.message + '). Using the inline fallback list.';
+    return false;
+  }
+}
 function saveLocal() { lsSet(LS_TRAINERS, state.local.map(t => ({ name: t.name, calendarId: t.calendarId, type: t.type }))); }
 function exportRosterJson(trainers) {
   return '[\n' + trainers.map(t => '  ' + JSON.stringify({ name: t.name, calendarId: t.calendarId, type: t.type })).join(',\n') + '\n]';
@@ -726,6 +784,7 @@ function fillTypeSelects() {
   const opt = t => '<option value="' + esc(t) + '">' + esc(t) + '</option>';
   $('typeFilter').innerHTML = '<option value="">All types</option>' + PROFESSIONAL_TYPES.map(opt).join('');
   $('addType').innerHTML = '<option value="" disabled selected>Professional type…</option>' + PROFESSIONAL_TYPES.map(opt).join('');
+  $('adminType').innerHTML = '<option value="" disabled selected>Professional type…</option>' + PROFESSIONAL_TYPES.map(opt).join('');
 }
 function addTrainer(name, calId, type) {
   name = name.trim(); calId = calId.trim();
@@ -757,6 +816,119 @@ function renderTrainerPanel() {
       ? '<span class="tag">this browser</span><button type="button" data-remove="' + esc(t.id) + '" aria-label="Remove ' + esc(t.name) + '">Remove</button>'
       : '<span class="tag">shared roster</span>') + '</li>').join('') ||
     '<li class="muted">No trainers yet.</li>';
+}
+
+/* ==========================================================================
+   ADMIN: edit the shared roster and save roster.json to GitHub
+   Shown when the URL ends with #admin or a token is saved in this browser.
+   The hash only keeps the panel out of sight; the token is what allows writes.
+   ========================================================================== */
+function getPat() { return lsGet(GHPAT_LS) || ''; }
+function savePat(pat) { if (pat) lsSet(GHPAT_LS, pat); else localStorage.removeItem(GHPAT_LS); }
+function toBase64Utf8(str) {
+  let bin = '';
+  new TextEncoder().encode(str).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function fromBase64Utf8(b64) {
+  const bin = atob(b64.replace(/\n/g, ''));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+function renderAdminPanel() {
+  const pat = getPat();
+  const panel = $('adminPanel');
+  panel.hidden = location.hash !== '#admin' && !pat;
+  if (panel.hidden) return;
+  $('adminList').innerHTML = state.trainers.filter(t => t.source === 'shared').map(t =>
+    '<li><span class="nm">' + esc(t.name) + '</span><span class="pill">' + esc(t.type) + '</span>' +
+    '<span class="cid">' + esc(t.calendarId) + '</span>' +
+    '<button type="button" data-admin-remove="' + esc(t.id) + '">Remove</button></li>').join('') ||
+    '<li class="muted">No shared trainers.</li>';
+  $('ghPat').placeholder = pat ? 'Token saved; paste a new one to replace it' : 'GitHub personal access token (repo scope)';
+  $('btnClearPat').hidden = !pat;
+  $('patStatus').textContent = pat
+    ? 'A token is saved in this browser only. Anyone who can use this browser profile can read it, so clear it on shared computers.'
+    : 'No token saved. Paste one to enable saving. It is stored only in this browser.';
+}
+function adminAddTrainer(name, calId, type) {
+  name = name.trim(); calId = calId.trim();
+  if (!name || !calId) return 'Enter both a name and a calendar ID.';
+  if (PROFESSIONAL_TYPES.indexOf(type) === -1) return 'Choose a professional type.';
+  if (/\s/.test(calId)) return 'The calendar ID cannot contain spaces.';
+  if (state.trainers.some(t => t.calendarId.toLowerCase() === calId.toLowerCase())) return 'That calendar is already in the roster.';
+  TRAINERS.push({ name: name.slice(0, 60), calendarId: calId, type: normalizeType(type) });
+  rebuildRoster();
+  renderAdminPanel(); renderTrainerPanel();
+  if (state.signedIn) loadAll(false); else renderAll();
+  return null;
+}
+function adminRemoveTrainer(id) {
+  const t = state.trainers.find(x => x.id === id);
+  if (!t || t.source !== 'shared' || !confirm('Remove ' + t.name + ' from the shared roster? It is only permanent after Save roster to GitHub.')) return false;
+  const key = t.calendarId.toLowerCase();
+  const keep = TRAINERS.filter(x => x.calendarId.toLowerCase() !== key);
+  TRAINERS.length = 0; keep.forEach(x => TRAINERS.push(x));
+  rebuildRoster();
+  delete state.results[id];
+  renderAdminPanel(); renderTrainerPanel();
+  if (state.signedIn) loadAll(false); else renderAll();
+  return true;
+}
+function clearPat() {
+  savePat('');
+  $('ghPat').value = '';
+  renderAdminPanel();
+  $('adminMsg').textContent = 'Token cleared from this browser.';
+}
+async function saveRosterToGitHub() {
+  const msg = $('adminMsg');
+  const typed = $('ghPat').value.trim();
+  if (typed) { savePat(typed); $('ghPat').value = ''; renderAdminPanel(); }
+  const pat = getPat();
+  if (!pat) { msg.textContent = 'Paste a GitHub token first.'; return; }
+  if (!state.rosterLoaded) { msg.textContent = 'roster.json did not load on this page, so saving is blocked to avoid overwriting it. Reload the page and try again.'; return; }
+  const list = normalizeRoster(state.trainers.filter(t => t.source === 'shared'));
+  const body = JSON.stringify(list, null, 2) + '\n';
+  const api = 'https://api.github.com/repos/' + GH_REPO + '/contents/roster.json';
+  const headers = { Authorization: 'token ' + pat, Accept: 'application/vnd.github+json' };
+  $('btnSaveRoster').disabled = true;
+  msg.textContent = 'Saving…';
+  try {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const cur = await fetch(api + '?ref=' + encodeURIComponent(GH_BRANCH), { headers });
+      if (!cur.ok && cur.status !== 404) throw new Error('could not read roster.json from GitHub (HTTP ' + cur.status + ')');
+      let sha = null, remote = [];
+      if (cur.ok) {
+        const j = await cur.json();
+        sha = j.sha;
+        remote = parseRosterText(fromBase64Utf8(j.content));
+      }
+      if (JSON.stringify(remote) !== state.rosterSnapshot) {
+        msg.textContent = 'roster.json changed on GitHub since this page loaded, so nothing was saved. Reload the page, re-apply your change, then save again.';
+        return;
+      }
+      const put = await fetch(api, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Update shared trainer roster', content: toBase64Utf8(body), sha, branch: GH_BRANCH })
+      });
+      if (put.status === 409) {
+        if (attempt < 2) continue;
+        throw new Error('roster.json changed while saving. Reload the page and try again.');
+      }
+      if (!put.ok) {
+        const e = await put.json().catch(() => ({}));
+        throw new Error(e.message || 'HTTP ' + put.status);
+      }
+      state.rosterSnapshot = JSON.stringify(list);
+      msg.textContent = 'Saved. roster.json updated on ' + GH_BRANCH + '. The live site shows it after the host republishes (GitHub Pages can take about a minute).';
+      return;
+    }
+  } catch (e) {
+    msg.textContent = 'Save failed: ' + e.message;
+  } finally {
+    $('btnSaveRoster').disabled = false;
+  }
 }
 
 /* ==========================================================================
@@ -846,7 +1018,7 @@ function renderMobile() {
   $('mobileList').innerHTML = h;
 }
 function emptyReason() {
-  if (!state.trainers.length) return 'No trainers yet. Add them to the TRAINERS list in CONFIGURATION, or open "Trainers" below to add one on this browser.';
+  if (!state.trainers.length) return 'No trainers yet. Add them to roster.json (or the admin panel at #admin), or open "Trainers" below to add one on this browser.';
   if (state.refreshing && !Object.keys(state.results).length) return 'Refreshing your session…';
   if (!state.signedIn && !Object.keys(state.results).length) return 'Sign in with Google to load availability.';
   if (!view.vis.length) return 'No trainers match the current filters.';
@@ -926,7 +1098,7 @@ function hideTip() { $('tooltip').hidden = true; }
    ========================================================================== */
 function setGlobalMsg(msg) { state.globalMsg = msg ? [msg] : []; if (document.readyState !== 'loading') renderBanner(); }
 function renderBanner() {
-  const msgs = state.globalMsg.slice();
+  const msgs = (state.rosterMsg ? [state.rosterMsg] : []).concat(state.globalMsg);
   const errs = Object.keys(state.results).map(k => state.results[k]).filter(r => r.status === 'error');
   let extra = '';
   if (errs.length) {
@@ -989,11 +1161,13 @@ async function init() {
   try { state.local = (lsGet(LS_TRAINERS) || []).filter(t => t && t.name && t.calendarId).map(t => ({ name: t.name, calendarId: t.calendarId, type: normalizeType(t.type) })); }
   catch (e) { state.local = []; }
   saveLocal();                                        // persist the default type for old entries
+  await fetchSharedRoster();
   rebuildRoster();
   cachePurgeExpired();
   renderTrainerPanel();
   $('trainerPanel').open = !state.trainers.length;
   fillTypeSelects();
+  renderAdminPanel();
 
   $('search').addEventListener('input', e => { state.q = e.target.value; renderAll(); });
   $('typeFilter').addEventListener('change', e => { state.type = e.target.value; renderAll(); });
@@ -1014,7 +1188,7 @@ async function init() {
     $('exportBox').select();
     let ok = false;
     try { await navigator.clipboard.writeText($('exportBox').value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
-    $('exportMsg').textContent = ok ? 'Copied. Paste it over the TRAINERS array and redeploy.' : 'Select the text and copy it manually.';
+    $('exportMsg').textContent = ok ? 'Copied. Paste it into roster.json and redeploy.' : 'Select the text and copy it manually.';
   });
   $('addForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -1026,6 +1200,28 @@ async function init() {
     if (state.signedIn) loadAll(false); else renderAll();
   });
   $('trainerList').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) removeTrainer(b.dataset.remove); });
+  $('ghPat').addEventListener('change', e => {
+    const v = e.target.value.trim();
+    if (v) { savePat(v); e.target.value = ''; renderAdminPanel(); }
+  });
+  $('btnClearPat').addEventListener('click', clearPat);
+  $('adminForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const err = adminAddTrainer($('adminName').value, $('adminCal').value, $('adminType').value);
+    $('adminMsg').textContent = err || 'Added to the shared list. Click "Save roster to GitHub" to publish it.';
+    if (err) return;
+    $('adminName').value = ''; $('adminCal').value = ''; $('adminType').selectedIndex = 0;
+  });
+  $('adminList').addEventListener('click', e => {
+    const b = e.target.closest('[data-admin-remove]');
+    if (b && adminRemoveTrainer(b.dataset.adminRemove)) $('adminMsg').textContent = 'Removed from the shared list. Click "Save roster to GitHub" to publish it.';
+  });
+  $('btnSaveRoster').addEventListener('click', saveRosterToGitHub);
+  if (location.hash === '#admin') $('adminPanel').open = true;
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#admin') $('adminPanel').open = true;
+    renderAdminPanel();
+  });
 
   const grid = $('gridInner');
   grid.addEventListener('mouseover', e => { const td = e.target.closest('td.cell.b'); if (td) showTip(td); else hideTip(); });
