@@ -895,7 +895,7 @@ async function saveRosterToGitHub() {
   msg.textContent = 'Saving…';
   try {
     for (let attempt = 1; attempt <= 2; attempt++) {
-      const cur = await fetch(api + '?ref=' + encodeURIComponent(GH_BRANCH), { headers });
+      const cur = await fetch(api + '?ref=' + encodeURIComponent(GH_BRANCH), { headers, cache: 'no-store' });
       if (!cur.ok && cur.status !== 404) throw new Error('could not read roster.json from GitHub (HTTP ' + cur.status + ')');
       let sha = null, remote = [];
       if (cur.ok) {
