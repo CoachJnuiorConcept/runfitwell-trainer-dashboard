@@ -140,10 +140,91 @@ th.name .pill { display: table; margin-top: 1px; }
   #mobileList { display: block; }
   :root { --namew: 130px; }
 }
+
+/* ===== SITE NAV + ADMIN AREA ===== */
+.sitebar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 20px; padding: 0 16px; height: 52px;
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+.sitebar .brand { font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; letter-spacing: .2px; }
+.sitebar .links { display: flex; gap: 4px; height: 100%; }
+.sitebar .links a { display: inline-flex; align-items: center; padding: 0 12px; color: var(--muted); text-decoration: none; font-weight: 600;
+  border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.sitebar .links a:hover { color: var(--ink); background: #f0f2f4; }
+.sitebar .links a.active { color: var(--ink); border-bottom-color: var(--ink); }
+.admin-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; align-items: start; }
+.side { position: sticky; top: 72px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.side .side-title { margin: 2px 8px 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.side nav { display: flex; flex-direction: column; gap: 2px; }
+.side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.side a:hover { background: #f0f2f4; }
+.side a[aria-current="page"] { background: var(--ink); color: #fff; }
+.side .n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
+  background: #e6e8eb; color: var(--ink); flex: none; }
+.side a[aria-current="page"] .n { background: #fff; color: var(--ink); }
+.side .badge-count { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+.side a[aria-current="page"] .badge-count { color: #d0d4d9; }
+.side .dot { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: #d97706; }
+.side hr { border: 0; border-top: 1px solid var(--line); margin: 8px 4px; }
+.admin-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.admin-head h1 { font-size: 22px; }
+.admin-shell .content, .admin-shell .side { min-width: 0; }
+.chip { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 11px; border: 1px solid var(--line); background: #eceef0; color: var(--muted); }
+.chip.ok { background: #e6f5ec; color: var(--free-dark); border-color: var(--free-dark); }
+.chip.warn { background: #fff4e0; color: #8a4b00; border-color: #d97706; }
+.chip.bad { background: #fdeceb; color: #a12b24; border-color: #a12b24; }
+.publishbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  padding: 10px 14px; border-radius: 10px; background: #fff4e0; border: 1px solid #d97706; color: #5c3200; }
+.status { min-height: 0; margin-bottom: 12px; }
+.status:not(:empty) { padding: 10px 14px; border-radius: 10px; background: #eceef0; border: 1px solid var(--line); color: var(--ink); }
+.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.sec h2 { margin: 0 0 4px; font-size: 20px; }
+.sec h2:focus { outline: none; }
+.sec .lead { margin: 0 0 16px; color: var(--muted); }
+.sec h3 { margin: 22px 0 6px; font-size: 15px; }
+.sec .list { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.sec .list li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eceef0; }
+.sec .list li:last-child { border-bottom: 0; }
+.sec .list li.muted { color: var(--muted); }
+.sec .list .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center;
+  justify-content: center; font-weight: 700; flex: none; }
+.sec .list .who { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }
+.sec .list .who .nm { font-weight: 600; }
+.sec .list .who .cid { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+a.btn { display: inline-block; text-decoration: none; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; color: var(--ink); background: var(--panel); }
+a.btn:hover { background: #eef0f2; }
+a.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+a.btn.primary:hover { background: #3a4048; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > label { font-weight: 600; }
+.field .hint { font-size: 12.5px; color: var(--muted); }
+.field input, .field select { width: 100%; padding: 9px 10px; }
+.next { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #e6f5ec; border: 1px solid var(--free-dark); color: #0b4f2b; }
+details.adv { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.adv > summary { cursor: pointer; font-weight: 600; }
+.chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.steps { margin: 6px 0 0; padding-left: 20px; }
+.steps li { margin-bottom: 6px; }
+@media (max-width: 800px) {
+  .admin-shell { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; }
+  .side { position: static; padding: 6px; }
+  .side .side-title { display: none; }
+  .side nav { flex-direction: row; overflow-x: auto; }
+  .side a { white-space: nowrap; }
+  .side hr { display: none; }
+  .sec { padding: 16px; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
+<nav class="sitebar" id="siteNav" aria-label="Main">
+  <a class="brand" href="#availability">RunFitWell</a>
+  <div class="links">
+    <a href="#availability" id="navDash">Availability</a>
+    <a href="#admin" id="navAdmin" hidden>Admin</a>
+  </div>
+</nav>
+<div class="wrap" id="viewDash">
   <header class="top">
     <h1>Trainer availability <span class="sub">RunFitWell · read-only view</span></h1>
     <div class="group" id="authBox" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -209,26 +290,6 @@ th.name .pill { display: table; margin-top: 1px; }
       <button class="primary" type="submit">Add on this browser</button>
     </form>
     <div id="addMsg" class="muted" role="status"></div>
-  </details>
-
-  <details class="panel" id="adminPanel" hidden>
-    <summary>Admin – shared roster</summary>
-    <p class="muted">Edits here update <code>roster.json</code> in the repo via the GitHub API. Needs a token with repo write access. The live site shows changes after the host republishes (GitHub Pages can take about a minute).</p>
-    <ul class="trainer-list" id="adminList"></ul>
-    <form class="add" id="adminForm" autocomplete="off">
-      <strong style="flex:1 1 100%">Add a shared trainer (not saved to GitHub until you click Save)</strong>
-      <input id="adminName" type="text" placeholder="Trainer name" aria-label="Trainer name" maxlength="60" required>
-      <input id="adminCal" type="text" placeholder="Google email or calendar ID" aria-label="Google email or calendar ID" required>
-      <select id="adminType" aria-label="Professional type" required></select>
-      <button class="primary" type="submit" id="btnAdminAdd">Add</button>
-    </form>
-    <div class="group" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
-      <input id="ghPat" type="password" autocomplete="new-password" placeholder="GitHub personal access token (repo scope)" aria-label="GitHub personal access token" style="flex:1 1 200px">
-      <button id="btnClearPat" type="button" hidden>Clear token</button>
-      <button id="btnSaveRoster" class="primary" type="button">Save roster to GitHub</button>
-    </div>
-    <p class="muted" id="patStatus" style="margin:6px 0 0"></p>
-    <div id="adminMsg" class="muted" role="status"></div>
   </details>
 
   <details class="panel readme" open id="readme">
@@ -304,6 +365,144 @@ th.name .pill { display: table; margin-top: 1px; }
     <p>A 30-minute slot is <b>busy</b> if any event overlaps it, except cancelled events, events marked "Free" (transparent) and events the trainer declined. All-day events make the whole day busy. A trainer with a failed or missing calendar shows <b>no data</b> (gray). <b>Overlap</b> = at least <code>OVERLAP_MIN</code> visible trainers free in the same slot.</p>
   </details>
 </div>
+<main class="admin-shell" id="adminPanel" hidden aria-label="Admin">
+  <aside class="side">
+    <p class="side-title">Admin</p>
+    <nav aria-label="Admin sections" id="adminNav">
+      <a href="#admin/roster" data-route="roster"><span class="n">1</span> Shared roster <span class="badge-count" id="adminCount"></span></a>
+      <a href="#admin/add" data-route="add"><span class="n">2</span> Add a coach</a>
+      <a href="#admin/publish" data-route="publish"><span class="n">3</span> Publish to GitHub <span class="dot" id="dirtyDot" hidden title="Unpublished changes"></span></a>
+      <hr>
+      <a href="#admin/access" data-route="access"><span class="n">+</span> Admin access</a>
+    </nav>
+  </aside>
+  <div class="content">
+    <div class="admin-head">
+      <h1 id="adminTitle">Admin</h1>
+      <span class="chips"><span class="chip" id="whoChip" hidden></span> <span class="chip" id="syncChip" role="status"></span></span>
+    </div>
+    <div class="publishbar" id="publishBar" hidden>
+      <span><b>You have changes that are not published yet.</b> Visitors will not see them until you publish.</span>
+      <a class="btn primary" href="#admin/publish">Review and publish</a>
+    </div>
+    <div id="adminMsg" class="status" role="status"></div>
+
+    <section class="sec" data-section="roster" aria-labelledby="h-roster">
+      <h2 id="h-roster" tabindex="-1">Shared roster</h2>
+      <p class="lead">The coaches everyone sees on the availability page. They are stored in <code>roster.json</code> in the repository.</p>
+      <div class="field" id="rosterFilterWrap" hidden style="margin-bottom:12px">
+        <input id="rosterFilter" type="search" placeholder="Filter coaches by name, type or calendar" aria-label="Filter coaches" autocomplete="off">
+      </div>
+      <ul class="list" id="adminList"></ul>
+      <div class="actions">
+        <a class="btn primary" href="#admin/add">Add a coach</a>
+        <a class="btn" href="#admin/publish">Publish to GitHub</a>
+        <a class="btn" href="#availability">View availability</a>
+      </div>
+    </section>
+
+    <section class="sec" data-section="add" aria-labelledby="h-add" hidden>
+      <h2 id="h-add" tabindex="-1">Add a coach</h2>
+      <p class="lead">Add as many coaches as you need, one after another. They stay on this page until you publish them, so you can add the whole team and publish once.</p>
+      <form id="adminForm" autocomplete="off">
+        <div class="fgrid">
+          <div class="field">
+            <label for="adminName">Coach name</label>
+            <input id="adminName" type="text" placeholder="For example, Coach de Bau" maxlength="60" required>
+          </div>
+          <div class="field">
+            <label for="adminCal">Google email or calendar ID</label>
+            <input id="adminCal" type="text" placeholder="coach@gmail.com" required>
+            <span class="hint">Usually the coach's Gmail address.</span>
+          </div>
+          <div class="field">
+            <label for="adminType">Professional type</label>
+            <select id="adminType" required></select>
+            <span class="hint">Choose one before adding.</span>
+          </div>
+        </div>
+        <div class="actions"><button class="primary" type="submit" id="btnAdminAdd">Add coach</button></div>
+      </form>
+      <div class="next" id="addNext" hidden>
+        <b>Coach added.</b> The form is ready for the next one. When you are done,
+        <a href="#admin/publish">publish to GitHub</a> to make it live, or
+        <a href="#admin/roster">review the roster</a>.
+      </div>
+      <h3>Before the coach shows availability</h3>
+      <ol class="steps">
+        <li>The coach opens Google Calendar, then <b>Settings and sharing</b> for their calendar.</li>
+        <li>Under <b>Share with specific people or groups</b>, add each person who will use the dashboard.</li>
+        <li>Set the permission to <b>See all event details</b>.</li>
+      </ol>
+    </section>
+
+    <section class="sec" data-section="publish" aria-labelledby="h-publish" hidden>
+      <h2 id="h-publish" tabindex="-1">Publish to GitHub</h2>
+      <p class="lead">Saves the shared roster to <code>roster.json</code> on the <code>main</code> branch. The live site updates about a minute later.</p>
+      <p id="pubSummary" class="muted"></p>
+      <div class="field" style="margin-bottom:12px">
+        <label for="ghPat">GitHub token</label>
+        <input id="ghPat" type="password" autocomplete="new-password" placeholder="GitHub personal access token (repo scope)" aria-label="GitHub personal access token">
+        <span class="hint" id="patStatus"></span>
+      </div>
+      <div class="actions">
+        <button id="btnSaveRoster" class="primary" type="button">Save roster to GitHub</button>
+        <button id="btnClearPat" type="button" hidden>Clear token</button>
+      </div>
+      <h3>Need a token?</h3>
+      <ol class="steps">
+        <li>Open <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">GitHub token settings</a>.</li>
+        <li>Tick the <b>repo</b> box and create the token.</li>
+        <li>Paste it above. It stays in this browser only.</li>
+      </ol>
+    </section>
+
+    <section class="sec" data-section="access" aria-labelledby="h-access" hidden>
+      <h2 id="h-access" tabindex="-1">Admin access</h2>
+      <p class="lead">Who can manage the roster and calendars from this area.</p>
+      <div class="next" style="background:#eceef0;border-color:var(--line);color:var(--ink)">
+        <b>Today:</b> only someone with a GitHub token for this repository can publish roster changes. <b>For assistants without GitHub:</b> they would sign in here with their Google account, and a small secure publishing service would check their email against an allowed list before saving. That service is not set up yet.
+      </div>
+      <p id="accessNeedToken" class="next" style="background:#fff4e0;border-color:#d97706;color:#5c3200" hidden>
+        Paste your GitHub token on the <a href="#admin/publish">Publish page</a> first. Listing and inviting people needs the repository owner's token.
+      </p>
+      <details class="adv" id="accessAdvanced">
+      <summary>Advanced: give someone GitHub access (owner only)</summary>
+      <h3>People with access</h3>
+      <ul class="list" id="accessList"><li class="muted">Not loaded yet.</li></ul>
+      <h3>Pending invitations</h3>
+      <ul class="list" id="inviteList"><li class="muted">None.</li></ul>
+      <h3>Invite another admin user</h3>
+      <form id="accessForm" autocomplete="off">
+        <div class="fgrid">
+          <div class="field">
+            <label for="inviteUser">GitHub username</label>
+            <input id="inviteUser" type="text" placeholder="their-github-username" maxlength="39" required>
+            <span class="hint">They get an email from GitHub and must accept it. They need a free GitHub account.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" id="btnInvite">Invite as editor</button>
+          <button type="button" id="btnAccessRefresh">Refresh list</button>
+        </div>
+      </form>
+      <div id="accessMsg" class="muted" role="status" style="margin-top:8px"></div>
+      <h3>What an editor can do</h3>
+      <ul class="steps">
+        <li>Add and remove coaches in the shared roster, and publish the change.</li>
+        <li>Manage which Google calendars appear (each coach's calendar ID).</li>
+        <li>An editor cannot invite or remove other admin users. Only the repository owner can.</li>
+      </ul>
+      <h3>Steps for each new admin user</h3>
+      <ol class="steps">
+        <li>You invite their GitHub username above, and they accept the email from GitHub.</li>
+        <li>They create a token (<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">GitHub token settings</a>, tick <b>repo</b>) and paste it on the Publish page.</li>
+        <li>So they can see availability: add their Google email as a test user in the <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">Google Cloud OAuth consent screen</a>, and have each coach share their calendar with that email (<b>See all event details</b>).</li>
+      </ol>
+      </details>
+    </section>
+  </div>
+</main>
 <div id="tooltip" role="tooltip" hidden></div>
 
 <script>
@@ -834,21 +1033,131 @@ function fromBase64Utf8(b64) {
   const bin = atob(b64.replace(/\n/g, ''));
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
 }
+const ADMIN_SECTIONS = { roster: 'Shared roster', add: 'Add a coach', publish: 'Publish to GitHub', access: 'Admin access' };
+function adminRoute() {
+  const m = /^#admin(?:\/([a-z]+))?\/?$/.exec(location.hash);
+  if (!m) return null;
+  return ADMIN_SECTIONS[m[1]] ? m[1] : 'roster';
+}
+function sharedRosterList() { return normalizeRoster(state.trainers.filter(t => t.source === 'shared')); }
+function rosterDirty() { return state.rosterLoaded ? JSON.stringify(sharedRosterList()) !== state.rosterSnapshot : null; }
 function renderAdminPanel() {
   const pat = getPat();
-  const panel = $('adminPanel');
-  panel.hidden = location.hash !== '#admin' && !pat;
-  if (panel.hidden) return;
-  $('adminList').innerHTML = state.trainers.filter(t => t.source === 'shared').map(t =>
-    '<li><span class="nm">' + esc(t.name) + '</span><span class="pill">' + esc(t.type) + '</span>' +
-    '<span class="cid">' + esc(t.calendarId) + '</span>' +
-    '<button type="button" data-admin-remove="' + esc(t.id) + '">Remove</button></li>').join('') ||
-    '<li class="muted">No shared trainers.</li>';
+  const route = adminRoute();
+  $('navAdmin').hidden = !pat && !route;
+  $('navAdmin').classList.toggle('active', !!route);
+  $('navDash').classList.toggle('active', !route);
+  $('viewDash').hidden = !!route;
+  $('adminPanel').hidden = !route;
+  document.title = route ? 'Admin – ' + ADMIN_SECTIONS[route] + ' · RunFitWell' : 'RunFitWell – Trainer availability';
+  if (!route) return;
+  const shared = state.trainers.filter(t => t.source === 'shared');
+  const dirty = rosterDirty();
+  document.querySelectorAll('#adminNav a').forEach(a => {
+    if (a.dataset.route === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('#adminPanel [data-section]').forEach(sec => { sec.hidden = sec.dataset.section !== route; });
+  $('adminCount').textContent = shared.length;
+  $('dirtyDot').hidden = !dirty;
+  $('publishBar').hidden = !dirty || route === 'publish';
+  const chip = $('syncChip');
+  if (dirty === null) { chip.className = 'chip bad'; chip.textContent = 'roster.json did not load'; }
+  else if (dirty) { chip.className = 'chip warn'; chip.textContent = 'Unpublished changes'; }
+  else { chip.className = 'chip ok'; chip.textContent = 'Everything is published'; }
+  const published = new Set(state.rosterSnapshot ? JSON.parse(state.rosterSnapshot).map(x => x.calendarId.toLowerCase()) : []);
+  $('rosterFilterWrap').hidden = shared.length <= 5;
+  const q = shared.length > 5 ? $('rosterFilter').value.trim().toLowerCase() : '';
+  const shown = q ? shared.filter(t => (t.name + ' ' + t.type + ' ' + t.calendarId).toLowerCase().indexOf(q) !== -1) : shared;
+  $('adminList').innerHTML = shown.map(t =>
+    '<li><span class="av" aria-hidden="true">' + esc((t.name || '?').charAt(0).toUpperCase()) + '</span>' +
+    '<span class="who"><span class="nm">' + esc(t.name) + '</span><span class="cid">' + esc(t.calendarId) + '</span></span>' +
+    '<span class="pill">' + esc(t.type) + '</span>' +
+    (state.rosterLoaded && !published.has(t.calendarId.toLowerCase()) ? '<span class="tag">Not published yet</span>' : '') +
+    '<button type="button" data-admin-remove="' + esc(t.id) + '" aria-label="Remove ' + esc(t.name) + '">Remove</button></li>').join('') ||
+    (shared.length ? '<li class="muted">No coaches match that filter.</li>' : '<li class="muted">No shared coaches yet. Use Add a coach to create the first one.</li>');
+  $('pubSummary').textContent = dirty === null ? 'The current roster could not be loaded, so publishing is blocked. Reload the page.'
+    : dirty ? 'Ready to publish: ' + shared.length + ' coach' + (shared.length === 1 ? '' : 'es') + ' in the roster. GitHub has ' + JSON.parse(state.rosterSnapshot).length + '.'
+    : 'Nothing to publish. GitHub already has these ' + shared.length + ' coach' + (shared.length === 1 ? '' : 'es') + '.';
   $('ghPat').placeholder = pat ? 'Token saved; paste a new one to replace it' : 'GitHub personal access token (repo scope)';
   $('btnClearPat').hidden = !pat;
   $('patStatus').textContent = pat
     ? 'A token is saved in this browser only. Anyone who can use this browser profile can read it, so clear it on shared computers.'
     : 'No token saved. Paste one to enable saving. It is stored only in this browser.';
+  if (pat && state.adminWhoFor !== pat) verifyAdmin(pat); else renderWho();
+}
+function ghHeaders() { return { Authorization: 'token ' + getPat(), Accept: 'application/vnd.github+json' }; }
+async function ghApi(path, opts) {
+  const resp = await fetch('https://api.github.com' + path, { cache: 'no-store', ...opts, headers: { ...ghHeaders(), ...((opts && opts.headers) || {}) } });
+  if (!resp.ok) {
+    const e = await resp.json().catch(() => ({}));
+    const err = new Error(e.message || 'HTTP ' + resp.status);
+    err.status = resp.status;
+    throw err;
+  }
+  return resp.status === 204 ? null : resp.json().catch(() => null);
+}
+function renderWho() {
+  const chip = $('whoChip'), w = state.adminWho;
+  if (!getPat() || !w) { chip.hidden = true; return; }
+  chip.hidden = false;
+  if (w.error) { chip.className = 'chip bad'; chip.textContent = 'Token problem: ' + w.error; }
+  else if (!w.canPush) { chip.className = 'chip warn'; chip.textContent = 'Signed in as ' + w.login + ' (cannot publish)'; }
+  else { chip.className = 'chip ok'; chip.textContent = 'Signed in as ' + w.login + (w.canAdmin ? ' (owner)' : ' (editor)'); }
+}
+async function verifyAdmin(pat) {
+  state.adminWhoFor = pat; state.adminWho = null; renderWho();
+  try {
+    const me = await ghApi('/user');
+    const repo = await ghApi('/repos/' + GH_REPO);
+    const pm = (repo && repo.permissions) || {};
+    state.adminWho = { login: me.login, canPush: !!(pm.push || pm.admin), canAdmin: !!pm.admin };
+  } catch (e) { state.adminWho = { error: e.message }; }
+  renderWho();
+}
+function accessRow(u, tagHtml, btnHtml) {
+  return '<li><span class="av" aria-hidden="true">' + esc(u.charAt(0).toUpperCase()) + '</span><span class="who"><span class="nm">' + esc(u) + '</span></span>' + tagHtml + btnHtml + '</li>';
+}
+async function loadAccess() {
+  const need = !getPat();
+  $('accessNeedToken').hidden = !need;
+  if (need) { $('accessList').innerHTML = '<li class="muted">Paste a token to load this list.</li>'; $('inviteList').innerHTML = '<li class="muted">None.</li>'; return; }
+  $('accessMsg').textContent = 'Loading…';
+  try {
+    const users = await ghApi('/repos/' + GH_REPO + '/collaborators?per_page=100');
+    const me = state.adminWho && state.adminWho.login;
+    $('accessList').innerHTML = users.map(u => accessRow(u.login,
+      '<span class="pill">' + (u.permissions && u.permissions.admin ? 'Owner / admin' : u.permissions && u.permissions.push ? 'Editor' : 'Read only') + '</span>',
+      (u.permissions && u.permissions.admin) || u.login === me ? '' : '<button type="button" data-access-remove="' + esc(u.login) + '">Remove access</button>')).join('') ||
+      '<li class="muted">No one yet.</li>';
+    let inv = [];
+    try { inv = await ghApi('/repos/' + GH_REPO + '/invitations'); } catch (e) { inv = []; }
+    $('inviteList').innerHTML = inv.map(i => accessRow((i.invitee && i.invitee.login) || 'unknown', '<span class="tag">Waiting for them to accept</span>',
+      '<button type="button" data-invite-cancel="' + esc(i.id) + '">Cancel invite</button>')).join('') || '<li class="muted">None.</li>';
+    $('accessMsg').textContent = '';
+  } catch (e) {
+    $('accessMsg').textContent = (e.status === 403 || e.status === 404)
+      ? 'Your token cannot list or change access (' + e.message + '). Use the repository owner\'s token (classic token with repo scope).'
+      : 'Could not load access list: ' + e.message;
+  }
+}
+async function inviteAdmin(username) {
+  username = username.trim().replace(/^@/, '');
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(username)) { $('accessMsg').textContent = 'Enter a valid GitHub username.'; return; }
+  if (!getPat()) { $('accessMsg').textContent = 'Paste a GitHub token on the Publish page first.'; return; }
+  $('btnInvite').disabled = true;
+  try {
+    await ghApi('/repos/' + GH_REPO + '/collaborators/' + encodeURIComponent(username), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ permission: 'push' })
+    });
+    $('inviteUser').value = '';
+    await loadAccess();
+    $('accessMsg').textContent = 'Invitation sent to ' + username + '. They must accept the email from GitHub.';
+  } catch (e) {
+    $('accessMsg').textContent = 'Could not invite ' + username + ': ' + e.message;
+  } finally { $('btnInvite').disabled = false; }
+}
+function onAdminRoute() {
+  if (adminRoute() === 'access') loadAccess();
 }
 function adminAddTrainer(name, calId, type) {
   name = name.trim(); calId = calId.trim();
@@ -921,6 +1230,7 @@ async function saveRosterToGitHub() {
         throw new Error(e.message || 'HTTP ' + put.status);
       }
       state.rosterSnapshot = JSON.stringify(list);
+      renderAdminPanel();
       msg.textContent = 'Saved. roster.json updated on ' + GH_BRANCH + '. The live site shows it after the host republishes (GitHub Pages can take about a minute).';
       return;
     }
@@ -1211,17 +1521,42 @@ async function init() {
     $('adminMsg').textContent = err || 'Added to the shared list. Click "Save roster to GitHub" to publish it.';
     if (err) return;
     $('adminName').value = ''; $('adminCal').value = ''; $('adminType').selectedIndex = 0;
+    $('addNext').hidden = false;
+    $('adminName').focus();
   });
+  $('accessForm').addEventListener('submit', e => { e.preventDefault(); inviteAdmin($('inviteUser').value); });
+  $('btnAccessRefresh').addEventListener('click', loadAccess);
+  $('accessList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-access-remove]');
+    if (!b) return;
+    const u = b.dataset.accessRemove;
+    if (!confirm('Remove ' + u + '\'s access to this repository? They will no longer be able to publish roster changes.')) return;
+    try { await ghApi('/repos/' + GH_REPO + '/collaborators/' + encodeURIComponent(u), { method: 'DELETE' }); await loadAccess(); $('accessMsg').textContent = 'Removed ' + u + '.'; }
+    catch (err) { $('accessMsg').textContent = 'Could not remove ' + u + ': ' + err.message; }
+  });
+  $('inviteList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-invite-cancel]');
+    if (!b) return;
+    try { await ghApi('/repos/' + GH_REPO + '/invitations/' + encodeURIComponent(b.dataset.inviteCancel), { method: 'DELETE' }); await loadAccess(); $('accessMsg').textContent = 'Invitation cancelled.'; }
+    catch (err) { $('accessMsg').textContent = 'Could not cancel the invitation: ' + err.message; }
+  });
+  $('rosterFilter').addEventListener('input', renderAdminPanel);
   $('adminList').addEventListener('click', e => {
     const b = e.target.closest('[data-admin-remove]');
     if (b && adminRemoveTrainer(b.dataset.adminRemove)) $('adminMsg').textContent = 'Removed from the shared list. Click "Save roster to GitHub" to publish it.';
   });
   $('btnSaveRoster').addEventListener('click', saveRosterToGitHub);
-  if (location.hash === '#admin') $('adminPanel').open = true;
   window.addEventListener('hashchange', () => {
-    if (location.hash === '#admin') $('adminPanel').open = true;
+    $('addNext').hidden = true;
     renderAdminPanel();
+    updateNow();
+    window.scrollTo(0, 0);
+    const route = adminRoute();
+    const h = route && document.querySelector('[data-section="' + route + '"] h2');
+    if (h) h.focus();
+    onAdminRoute();
   });
+  onAdminRoute();
 
   const grid = $('gridInner');
   grid.addEventListener('mouseover', e => { const td = e.target.closest('td.cell.b'); if (td) showTip(td); else hideTip(); });
