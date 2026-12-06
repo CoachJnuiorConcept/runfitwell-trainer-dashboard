@@ -1,3 +1,5 @@
+> Status: implemented. This file is the original plan and is kept for reference; the code in `index.html` is the source of truth.
+
 # PLAN: Admin panel + external roster.json for runfitwell-trainer-dashboard
 
 ## Change 1 — CONFIGURATION block

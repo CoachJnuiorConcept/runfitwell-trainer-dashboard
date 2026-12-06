@@ -1262,7 +1262,8 @@ async function adminVerify(id) {
   if (!t) return;
   if (!state.signedIn) { $('adminMsg').textContent = 'Sign in with Google on the Availability page first.'; return; }
   state.results[id] = { status: 'pending' }; renderAdminPanel();
-  const r = await loadTrainer(t, state.date, true);
+  $('adminMsg').textContent = 'Checking ' + t.name + '…';
+  const r = await Promise.race([loadTrainer(t, state.date, true), new Promise(res => setTimeout(() => res({ status: 'error', error: 'Google did not respond, try again' }), 15000))]);
   state.results[id] = r; renderAdminPanel(); renderAll();
   $('adminMsg').textContent = r.status === 'ok' ? t.name + ': calendar OK, ' + r.events.length + ' event' + (r.events.length === 1 ? '' : 's') + ' on ' + state.date : t.name + ': ' + r.error;
 }
@@ -1570,6 +1571,7 @@ function slotLabel(i) {
 function stateWord(c) { return c === 'f' ? 'free' : c === 'b' ? 'busy' : 'no data'; }
 function renderGrid() {
   const { vis, counts } = view, n = GRID.count;
+  const withData = vis.filter(v => v.hasData).length;
   let h = '<table class="grid" style="width:calc(var(--namew) + ' + n + ' * var(--slotw))"><thead><tr><th class="name" scope="col">Trainer</th>';
   for (let i = 0; i < n; i++) {
     const m = GRID.startMin + i * GRID.slotMin;
@@ -1586,7 +1588,7 @@ function renderGrid() {
       (v.error ? '<span class="te">⚠ ' + esc(v.error) + '</span>' : v.pending ? '<span class="te muted" style="color:var(--muted)">loading…</span>' : '') + '</th>';
     for (let i = 0; i < n; i++) {
       const c = v.slots[i], m = GRID.startMin + i * GRID.slotMin;
-      const ov = c === 'f' && counts[i] >= OVERLAP_THRESHOLD;
+      const ov = c === 'f' && counts[i] >= OVERLAP_THRESHOLD && counts[i] < withData;
       let label = v.name + ', ' + fmtRange(m, m + GRID.slotMin) + ', ' + stateWord(c);
       if (ov) label += ', overlap: ' + counts[i] + ' trainers free';
       h += '<td class="cell ' + c + (ov ? ' ov' : '') + (m % 60 === 0 ? ' hr' : '') + '" data-r="' + r + '" data-i="' + i + '"' +
@@ -1981,6 +1983,7 @@ async function init() {
     syncTypeSeg();
   });
   $('adminMsg').addEventListener('click', e => { if (e.target.closest('a')) return; $('adminMsg').textContent = ''; });
+  window.addEventListener('beforeunload', e => { if (rosterDirty() === true) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('hashchange', () => {
     $('addNext').hidden = true;
     $('adminMsg').textContent = '';
