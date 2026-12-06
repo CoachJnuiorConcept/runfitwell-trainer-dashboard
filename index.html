@@ -150,73 +150,166 @@ th.name .pill { display: table; margin-top: 1px; }
   border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .sitebar .links a:hover { color: var(--ink); background: #f0f2f4; }
 .sitebar .links a.active { color: var(--ink); border-bottom-color: var(--ink); }
-.admin-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; align-items: start; }
-.side { position: sticky; top: 72px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-.side .side-title { margin: 2px 8px 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.side nav { display: flex; flex-direction: column; gap: 2px; }
-.side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 600; }
-.side a:hover { background: #f0f2f4; }
-.side a[aria-current="page"] { background: var(--ink); color: #fff; }
-.side .n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
-  background: #e6e8eb; color: var(--ink); flex: none; }
-.side a[aria-current="page"] .n { background: #fff; color: var(--ink); }
-.side .badge-count { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
-.side a[aria-current="page"] .badge-count { color: #d0d4d9; }
-.side .dot { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: #d97706; }
-.side hr { border: 0; border-top: 1px solid var(--line); margin: 8px 4px; }
-.admin-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.admin-head h1 { font-size: 22px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root { --t-pt: #4f46e5; --t-yoga: #0d9488; --t-well: #db2777; --accent: #111827; }
+.t-pt { --tc: var(--t-pt); } .t-yoga { --tc: var(--t-yoga); } .t-well { --tc: var(--t-well); }
+.admin-shell { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; max-width: 1560px; margin: 0 auto; padding: 14px 16px 64px; align-items: start; }
 .admin-shell .content, .admin-shell .side { min-width: 0; }
-.chip { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 11px; border: 1px solid var(--line); background: #eceef0; color: var(--muted); }
-.chip.ok { background: #e6f5ec; color: var(--free-dark); border-color: var(--free-dark); }
-.chip.warn { background: #fff4e0; color: #8a4b00; border-color: #d97706; }
-.chip.bad { background: #fdeceb; color: #a12b24; border-color: #a12b24; }
-.publishbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px;
-  padding: 10px 14px; border-radius: 10px; background: #fff4e0; border: 1px solid #d97706; color: #5c3200; }
-.status { min-height: 0; margin-bottom: 12px; }
-.status:not(:empty) { padding: 10px 14px; border-radius: 10px; background: #eceef0; border: 1px solid var(--line); color: var(--ink); }
-.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
-.sec h2 { margin: 0 0 4px; font-size: 20px; }
-.sec h2:focus { outline: none; }
-.sec .lead { margin: 0 0 16px; color: var(--muted); }
-.sec h3 { margin: 22px 0 6px; font-size: 15px; }
-.sec .list { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.sec .list li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eceef0; }
-.sec .list li:last-child { border-bottom: 0; }
-.sec .list li.muted { color: var(--muted); }
-.sec .list .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center;
-  justify-content: center; font-weight: 700; flex: none; }
-.sec .list .who { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }
-.sec .list .who .nm { font-weight: 600; }
-.sec .list .who .cid { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
-a.btn { display: inline-block; text-decoration: none; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; color: var(--ink); background: var(--panel); }
-a.btn:hover { background: #eef0f2; }
-a.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-a.btn.primary:hover { background: #3a4048; }
-.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field > label { font-weight: 600; }
-.field .hint { font-size: 12.5px; color: var(--muted); }
-.field input, .field select { width: 100%; padding: 9px 10px; }
-.next { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #e6f5ec; border: 1px solid var(--free-dark); color: #0b4f2b; }
-details.adv { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
-details.adv > summary { cursor: pointer; font-weight: 600; }
-.chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.steps { margin: 6px 0 0; padding-left: 20px; }
-.steps li { margin-bottom: 6px; }
+.side { position: sticky; top: 66px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.side nav { display: flex; flex-direction: column; gap: 6px; }
+.side a { position: relative; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; color: var(--muted); text-decoration: none; transition: background .15s, color .15s, transform .1s; }
+.side a:hover { background: #f0f2f4; color: var(--ink); }
+.side a:active { transform: scale(.94); }
+.side a[aria-current="page"] { background: var(--accent); color: #fff; }
+.side .ic { width: 20px; height: 20px; }
+.side .badge-count { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #e5e7eb; color: var(--ink);
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.side a[aria-current="page"] .badge-count { background: #fff; }
+.side .dot { position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px var(--panel); }
+.side hr { border: 0; border-top: 1px solid var(--line); margin: 2px 6px; width: auto; }
+.admin-head { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 10px; min-height: 28px; }
+.admin-head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.chips { display: inline-flex; align-items: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; font-weight: 600; }
+.chip .ic { width: 15px; height: 15px; }
+.chip.ok { color: var(--free-dark); border-color: #a7d9bb; background: #eefaf2; }
+.chip.warn { color: #92400e; border-color: #f5c06b; background: #fff7e6; }
+.chip.bad { color: #a12b24; border-color: #efb1ad; background: #fdf0ef; }
+.chip .avs { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.publishbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 6px 8px 6px 14px; border-radius: 12px;
+  background: #fff7e6; border: 1px solid #f5c06b; color: #92400e; }
+.publishbar a { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 9px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; }
+.publishbar .pulse { width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; animation: pulse 2s ease-in-out infinite; }
+.status { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; max-width: min(560px, calc(100vw - 32px)); padding: 11px 16px; border-radius: 12px;
+  background: var(--accent); color: #fff; font-weight: 500; box-shadow: 0 10px 30px rgba(16,24,40,.28); cursor: pointer; }
+.status:empty { display: none; }
+.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 16px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.sh { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sh h2 { margin: 0; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.sh h2:focus { outline: none; }
+.sh .grow { flex: 1; }
+button.ib, a.ib { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 9px; border: 1px solid var(--line);
+  background: #fff; color: var(--muted); cursor: pointer; text-decoration: none; transition: background .15s, color .15s, border-color .15s, transform .1s; }
+button.ib:hover:not(:disabled), a.ib:hover { background: #f0f2f4; color: var(--ink); }
+button.ib:active:not(:disabled), a.ib:active { transform: scale(.92); }
+button.ib.danger:hover:not(:disabled) { background: #fdf0ef; color: #a12b24; border-color: #efb1ad; }
+button.ib.ok:hover:not(:disabled) { background: #eefaf2; color: var(--free-dark); border-color: #a7d9bb; }
+button.ib.on, a.ib.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.ib.primary, a.ib.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.ib.primary:hover:not(:disabled), a.ib.primary:hover { background: #374151; color: #fff; }
+button.ib.lg, a.ib.lg { width: auto; min-width: 44px; height: 40px; padding: 0 14px; gap: 8px; font-weight: 700; }
+.toolbar2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.inp { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted); min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.inp:focus-within { border-color: #6b7280; box-shadow: 0 0 0 3px rgba(107,114,128,.18); color: var(--ink); }
+.inp input { border: 0; padding: 0; background: transparent; flex: 1; min-width: 0; height: 100%; outline: none; }
+.inp.grow { flex: 1 1 220px; }
+.toolbar2 .inp { flex: 1 1 200px; max-width: 360px; }
+.segs { display: inline-flex; gap: 6px; }
+button.segb { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+  color: var(--tc, var(--muted)); cursor: pointer; transition: background .15s, color .15s, border-color .15s, transform .1s; }
+button.segb:hover { background: color-mix(in srgb, var(--tc) 10%, #fff); }
+button.segb:active { transform: scale(.92); }
+button.segb[aria-pressed="true"] { background: var(--tc); color: #fff; border-color: var(--tc); }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.tile { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  transition: box-shadow .15s, transform .15s, border-color .15s; }
+.tile:hover { box-shadow: 0 4px 14px rgba(16,24,40,.09); border-color: #c4c9cf; transform: translateY(-1px); }
+.tile.empty { grid-column: 1 / -1; justify-content: center; color: var(--muted); padding: 22px; border-style: dashed; }
+.tile.empty:hover { transform: none; box-shadow: none; }
+.tile .av { position: relative; width: 38px; height: 38px; border-radius: 11px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--tc, #6b7280); color: #fff; }
+.tile .av .ic { width: 19px; height: 19px; }
+.tile .st { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: #c4c9cf; border: 2px solid #fff; }
+.tile .st.s-ok { background: #16a34a; } .tile .st.s-err { background: #dc2626; } .tile .st.s-pend { background: #f59e0b; animation: pulse 1.2s ease-in-out infinite; }
+.tile .who { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.tile .nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .cid { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .acts { display: flex; gap: 4px; flex: none; opacity: .0; transition: opacity .15s; }
+.tile:hover .acts, .tile:focus-within .acts { opacity: 1; }
+@media (hover: none) { .tile .acts { opacity: 1; } }
+.tile .acts button.ib { width: 30px; height: 30px; border-radius: 8px; }
+.tile .acts .ic { width: 16px; height: 16px; }
+.tile .new { position: absolute; top: -5px; left: 10px; display: inline-flex; align-items: center; gap: 4px; height: 17px; padding: 0 7px; border-radius: 9px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 800; }
+.tile .role { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; background: #eef0f2; font-size: 11px; font-weight: 600; color: #4b5259; }
+.tiles.rows { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tiles.rows .tile { padding: 6px 10px 6px 12px; border-radius: 10px; }
+.tiles.rows .tile .av { width: 30px; height: 30px; border-radius: 9px; }
+.tiles.rows .tile .who { flex-direction: row; align-items: baseline; gap: 12px; }
+.tiles.rows .tile .nm { flex: 0 1 240px; }
+.tiles.rows .tile .cid { flex: 1; font-size: 13px; }
+.addrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.addrow .inp { flex: 1 1 200px; }
+.addrow select.sr { pointer-events: none; }
+.queue { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.queue:empty { display: none; }
+.qchip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: 14px; background: color-mix(in srgb, var(--tc, #6b7280) 12%, #fff); color: var(--tc, #374151); font-weight: 600; font-size: 12.5px; animation: pop .25s ease-out; }
+.qchip .ic { width: 14px; height: 14px; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.next { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: #eefaf2; border: 1px solid #a7d9bb; color: var(--free-dark); }
+.next .ic { width: 18px; height: 18px; }
+.next .sp { flex: 1; }
+.pubsum { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 18px 12px; margin-bottom: 14px; border-radius: 12px; background: #f8f9fa; border: 1px solid #eceef0; }
+.pubsum .box { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); }
+.pubsum .box b { font-size: 30px; line-height: 1; color: var(--ink); }
+.pubsum .box.dirty b { color: #b45309; }
+.pubsum .mid { color: #9ca3af; }
+.pubsum .ok { color: var(--free-dark); }
+.tokenrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tokenrow .inp { flex: 1 1 260px; }
+.keystate { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.keystate.on { color: var(--free-dark); }
+details.info { position: relative; }
+details.info > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+details.info > summary::-webkit-details-marker { display: none; }
+details.info > summary:hover, details.info[open] > summary { background: #f0f2f4; color: var(--ink); }
+details.info .pop { position: absolute; right: 0; top: 40px; z-index: 30; width: min(340px, 82vw); padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(16,24,40,.18); font-size: 13px; }
+details.info .pop ol { margin: 0; padding-left: 18px; } details.info .pop li { margin-bottom: 4px; }
+details.adv { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.adv > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); }
+details.adv > summary::-webkit-details-marker { display: none; }
+details.adv[open] > summary { color: var(--ink); }
+.subh { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.hintbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #fff7e6; border: 1px solid #f5c06b; color: #92400e; margin-bottom: 10px; }
+.hintbar a { color: inherit; font-weight: 700; }
 @media (max-width: 800px) {
-  .admin-shell { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; }
-  .side { position: static; padding: 6px; }
-  .side .side-title { display: none; }
-  .side nav { flex-direction: row; overflow-x: auto; }
-  .side a { white-space: nowrap; }
+  .admin-shell { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 10px 64px; }
+  .side { position: sticky; top: 52px; z-index: 35; padding: 6px; }
+  .side nav { flex-direction: row; justify-content: space-around; }
+  .side a { flex: 1; }
   .side hr { display: none; }
-  .sec { padding: 16px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile .acts { opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) { .tile, .qchip, .publishbar .pulse, .tile .st.s-pend { animation: none; transition: none; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol>
+</svg>
 <nav class="sitebar" id="siteNav" aria-label="Main">
   <a class="brand" href="#availability">RunFitWell</a>
   <div class="links">
@@ -367,138 +460,113 @@ details.adv > summary { cursor: pointer; font-weight: 600; }
 </div>
 <main class="admin-shell" id="adminPanel" hidden aria-label="Admin">
   <aside class="side">
-    <p class="side-title">Admin</p>
     <nav aria-label="Admin sections" id="adminNav">
-      <a href="#admin/roster" data-route="roster"><span class="n">1</span> Shared roster <span class="badge-count" id="adminCount"></span></a>
-      <a href="#admin/add" data-route="add"><span class="n">2</span> Add a coach</a>
-      <a href="#admin/publish" data-route="publish"><span class="n">3</span> Publish to GitHub <span class="dot" id="dirtyDot" hidden title="Unpublished changes"></span></a>
+      <a href="#admin/roster" data-route="roster" title="Shared roster" aria-label="Shared roster"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="badge-count" id="adminCount"></span></a>
+      <a href="#admin/add" data-route="add" title="Add a coach" aria-label="Add a coach"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></a>
+      <a href="#admin/publish" data-route="publish" title="Publish to GitHub" aria-label="Publish to GitHub"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span class="dot" id="dirtyDot" hidden title="Unpublished changes"></span></a>
       <hr>
-      <a href="#admin/access" data-route="access"><span class="n">+</span> Admin access</a>
+      <a href="#admin/access" data-route="access" title="Admin access" aria-label="Admin access"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></a>
     </nav>
   </aside>
   <div class="content">
     <div class="admin-head">
       <h1 id="adminTitle">Admin</h1>
-      <span class="chips"><span class="chip" id="whoChip" hidden></span> <span class="chip" id="syncChip" role="status"></span></span>
+      <span class="chips"><span class="chip" id="whoChip" hidden></span><span class="chip" id="syncChip" role="status"></span></span>
     </div>
     <div class="publishbar" id="publishBar" hidden>
-      <span><b>You have changes that are not published yet.</b> Visitors will not see them until you publish.</span>
-      <a class="btn primary" href="#admin/publish">Review and publish</a>
+      <span class="pulse" aria-hidden="true"></span>
+      <span class="grow" style="flex:1"></span>
+      <a href="#admin/publish" title="Review and publish" aria-label="Review and publish"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><b id="dirtyCount"></b></a>
     </div>
-    <div id="adminMsg" class="status" role="status"></div>
+    <div id="adminMsg" class="status" role="status" title="Click to dismiss"></div>
 
     <section class="sec" data-section="roster" aria-labelledby="h-roster">
-      <h2 id="h-roster" tabindex="-1">Shared roster</h2>
-      <p class="lead">The coaches everyone sees on the availability page. They are stored in <code>roster.json</code> in the repository.</p>
-      <div class="field" id="rosterFilterWrap" hidden style="margin-bottom:12px">
-        <input id="rosterFilter" type="search" placeholder="Filter coaches by name, type or calendar" aria-label="Filter coaches" autocomplete="off">
+      <div class="sh"><h2 id="h-roster" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Shared roster</h2><span class="grow"></span>
+        <a class="ib" id="btnViewAll" href="#availability" title="View all calendars" aria-label="View all calendars"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></a>
+        <a class="ib primary" href="#admin/add" title="Add a coach" aria-label="Add a coach"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></a>
       </div>
-      <ul class="list" id="adminList"></ul>
-      <div class="actions">
-        <a class="btn primary" href="#admin/add">Add a coach</a>
-        <a class="btn" href="#admin/publish">Publish to GitHub</a>
-        <a class="btn" href="#availability">View availability</a>
+      <div class="toolbar2" id="rosterFilterWrap">
+        <label class="inp"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="rosterFilter" type="search" placeholder="Search" aria-label="Filter coaches" autocomplete="off"></label>
+        <span class="segs" id="typeChips" role="group" aria-label="Filter by type">
+          <button type="button" class="segb t-pt" data-ftype="Personal Trainer" aria-pressed="false" title="Personal Trainer" aria-label="Personal Trainer"><svg class="ic" aria-hidden="true"><use href="#i-dumbbell"/></svg></button>
+          <button type="button" class="segb t-yoga" data-ftype="Yoga Teacher" aria-pressed="false" title="Yoga Teacher" aria-label="Yoga Teacher"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg></button>
+          <button type="button" class="segb t-well" data-ftype="Wellness Coach" aria-pressed="false" title="Wellness Coach" aria-label="Wellness Coach"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></button>
+        </span>
+        <span class="segs"><button type="button" class="ib" id="btnRows" aria-pressed="false" title="Compact list" aria-label="Compact list"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button></span>
       </div>
+      <ul class="tiles" id="adminList"></ul>
     </section>
 
     <section class="sec" data-section="add" aria-labelledby="h-add" hidden>
-      <h2 id="h-add" tabindex="-1">Add a coach</h2>
-      <p class="lead">Add as many coaches as you need, one after another. They stay on this page until you publish them, so you can add the whole team and publish once.</p>
-      <form id="adminForm" autocomplete="off">
-        <div class="fgrid">
-          <div class="field">
-            <label for="adminName">Coach name</label>
-            <input id="adminName" type="text" placeholder="For example, Coach de Bau" maxlength="60" required>
-          </div>
-          <div class="field">
-            <label for="adminCal">Google email or calendar ID</label>
-            <input id="adminCal" type="text" placeholder="coach@gmail.com" required>
-            <span class="hint">Usually the coach's Gmail address.</span>
-          </div>
-          <div class="field">
-            <label for="adminType">Professional type</label>
-            <select id="adminType" required></select>
-            <span class="hint">Choose one before adding.</span>
-          </div>
-        </div>
-        <div class="actions"><button class="primary" type="submit" id="btnAdminAdd">Add coach</button></div>
-      </form>
-      <div class="next" id="addNext" hidden>
-        <b>Coach added.</b> The form is ready for the next one. When you are done,
-        <a href="#admin/publish">publish to GitHub</a> to make it live, or
-        <a href="#admin/roster">review the roster</a>.
+      <div class="sh"><h2 id="h-add" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add a coach</h2><span class="grow"></span>
+        <details class="info"><summary title="Help" aria-label="Help"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></summary>
+          <div class="pop"><ol>
+            <li>Coach: Google Calendar, Settings and sharing.</li>
+            <li>Share with each dashboard user.</li>
+            <li>Permission: See all event details.</li>
+          </ol></div>
+        </details>
       </div>
-      <h3>Before the coach shows availability</h3>
-      <ol class="steps">
-        <li>The coach opens Google Calendar, then <b>Settings and sharing</b> for their calendar.</li>
-        <li>Under <b>Share with specific people or groups</b>, add each person who will use the dashboard.</li>
-        <li>Set the permission to <b>See all event details</b>.</li>
-      </ol>
+      <form id="adminForm" class="addrow" autocomplete="off">
+        <label class="inp"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input id="adminName" type="text" placeholder="Name" aria-label="Coach name" maxlength="60" required></label>
+        <label class="inp"><svg class="ic" aria-hidden="true"><use href="#i-at"/></svg><input id="adminCal" type="text" placeholder="coach@gmail.com" aria-label="Google email or calendar ID" required></label>
+        <span class="segs" id="typeSeg" role="group" aria-label="Professional type">
+          <button type="button" class="segb t-pt" data-type="Personal Trainer" aria-pressed="false" title="Personal Trainer" aria-label="Personal Trainer"><svg class="ic" aria-hidden="true"><use href="#i-dumbbell"/></svg></button>
+          <button type="button" class="segb t-yoga" data-type="Yoga Teacher" aria-pressed="false" title="Yoga Teacher" aria-label="Yoga Teacher"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg></button>
+          <button type="button" class="segb t-well" data-type="Wellness Coach" aria-pressed="false" title="Wellness Coach" aria-label="Wellness Coach"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></button>
+        </span>
+        <select id="adminType" class="sr" required aria-label="Professional type"></select>
+        <button class="ib primary lg" type="submit" id="btnAdminAdd" title="Add coach" aria-label="Add coach"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button>
+      </form>
+      <div class="queue" id="addQueue" aria-label="Waiting to be published"></div>
+      <div class="next" id="addNext" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sp"><span class="sr">Coach added.</span></span>
+        <a class="ib" href="#admin/roster" title="Roster" aria-label="Roster"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></a>
+        <a class="ib primary" href="#admin/publish" title="Publish" aria-label="Publish"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></a>
+      </div>
     </section>
 
     <section class="sec" data-section="publish" aria-labelledby="h-publish" hidden>
-      <h2 id="h-publish" tabindex="-1">Publish to GitHub</h2>
-      <p class="lead">Saves the shared roster to <code>roster.json</code> on the <code>main</code> branch. The live site updates about a minute later.</p>
-      <p id="pubSummary" class="muted"></p>
-      <div class="field" style="margin-bottom:12px">
-        <label for="ghPat">GitHub token</label>
-        <input id="ghPat" type="password" autocomplete="new-password" placeholder="GitHub personal access token (repo scope)" aria-label="GitHub personal access token">
-        <span class="hint" id="patStatus"></span>
+      <div class="sh"><h2 id="h-publish" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Publish</h2><span class="grow"></span>
+        <span class="keystate" id="patStatus"></span>
+        <details class="info"><summary title="Help" aria-label="Help"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></summary>
+          <div class="pop"><ol>
+            <li><a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">GitHub token page</a></li>
+            <li>Tick <b>repo</b>, create, paste here.</li>
+            <li>Stays in this browser only.</li>
+          </ol></div>
+        </details>
       </div>
-      <div class="actions">
-        <button id="btnSaveRoster" class="primary" type="button">Save roster to GitHub</button>
-        <button id="btnClearPat" type="button" hidden>Clear token</button>
+      <div class="pubsum" id="pubSummary" role="status"></div>
+      <div class="tokenrow">
+        <label class="inp grow"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><input id="ghPat" type="password" autocomplete="new-password" placeholder="Token" aria-label="GitHub personal access token"></label>
+        <button id="btnClearPat" type="button" class="ib danger" title="Clear token" aria-label="Clear token" hidden><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+        <button id="btnSaveRoster" class="ib primary lg" type="button" title="Save roster to GitHub" aria-label="Save roster to GitHub"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>Publish</span></button>
       </div>
-      <h3>Need a token?</h3>
-      <ol class="steps">
-        <li>Open <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">GitHub token settings</a>.</li>
-        <li>Tick the <b>repo</b> box and create the token.</li>
-        <li>Paste it above. It stays in this browser only.</li>
-      </ol>
     </section>
 
     <section class="sec" data-section="access" aria-labelledby="h-access" hidden>
-      <h2 id="h-access" tabindex="-1">Admin access</h2>
-      <p class="lead">Who can manage the roster and calendars from this area.</p>
-      <div class="next" style="background:#eceef0;border-color:var(--line);color:var(--ink)">
-        <b>Today:</b> only someone with a GitHub token for this repository can publish roster changes. <b>For assistants without GitHub:</b> they would sign in here with their Google account, and a small secure publishing service would check their email against an allowed list before saving. That service is not set up yet.
-      </div>
-      <p id="accessNeedToken" class="next" style="background:#fff4e0;border-color:#d97706;color:#5c3200" hidden>
-        Paste your GitHub token on the <a href="#admin/publish">Publish page</a> first. Listing and inviting people needs the repository owner's token.
-      </p>
-      <details class="adv" id="accessAdvanced">
-      <summary>Advanced: give someone GitHub access (owner only)</summary>
-      <h3>People with access</h3>
-      <ul class="list" id="accessList"><li class="muted">Not loaded yet.</li></ul>
-      <h3>Pending invitations</h3>
-      <ul class="list" id="inviteList"><li class="muted">None.</li></ul>
-      <h3>Invite another admin user</h3>
-      <form id="accessForm" autocomplete="off">
-        <div class="fgrid">
-          <div class="field">
-            <label for="inviteUser">GitHub username</label>
-            <input id="inviteUser" type="text" placeholder="their-github-username" maxlength="39" required>
-            <span class="hint">They get an email from GitHub and must accept it. They need a free GitHub account.</span>
+      <div class="sh"><h2 id="h-access" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Admin access</h2><span class="grow"></span>
+        <button type="button" class="ib" id="btnAccessRefresh" title="Refresh" aria-label="Refresh list"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        <details class="info"><summary title="Help" aria-label="Help"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></summary>
+          <div class="pop">
+            <p style="margin:0 0 6px">Editors need a GitHub token to publish. Assistants only viewing calendars need none: add their Google email as a test user in Google Cloud and have each coach share the calendar.</p>
+            <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">Google Cloud consent screen</a>
           </div>
-        </div>
-        <div class="actions">
-          <button class="primary" type="submit" id="btnInvite">Invite as editor</button>
-          <button type="button" id="btnAccessRefresh">Refresh list</button>
-        </div>
-      </form>
-      <div id="accessMsg" class="muted" role="status" style="margin-top:8px"></div>
-      <h3>What an editor can do</h3>
-      <ul class="steps">
-        <li>Add and remove coaches in the shared roster, and publish the change.</li>
-        <li>Manage which Google calendars appear (each coach's calendar ID).</li>
-        <li>An editor cannot invite or remove other admin users. Only the repository owner can.</li>
-      </ul>
-      <h3>Steps for each new admin user</h3>
-      <ol class="steps">
-        <li>You invite their GitHub username above, and they accept the email from GitHub.</li>
-        <li>They create a token (<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">GitHub token settings</a>, tick <b>repo</b>) and paste it on the Publish page.</li>
-        <li>So they can see availability: add their Google email as a test user in the <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">Google Cloud OAuth consent screen</a>, and have each coach share their calendar with that email (<b>See all event details</b>).</li>
-      </ol>
+        </details>
+      </div>
+      <p id="accessNeedToken" class="hintbar" hidden><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span><a href="#admin/publish">Token</a></span></p>
+      <details class="adv" id="accessAdvanced" open>
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> GitHub editors</summary>
+        <div class="subh"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg> Access</div>
+        <ul class="tiles" id="accessList"><li class="tile empty">Not loaded yet</li></ul>
+        <div class="subh"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg> Pending</div>
+        <ul class="tiles" id="inviteList"><li class="tile empty">None</li></ul>
+        <form id="accessForm" class="addrow" autocomplete="off" style="margin-top:12px">
+          <label class="inp"><svg class="ic" aria-hidden="true"><use href="#i-at"/></svg><input id="inviteUser" type="text" placeholder="GitHub username" aria-label="GitHub username" maxlength="39" required></label>
+          <button class="ib primary lg" type="submit" id="btnInvite" title="Invite as editor" aria-label="Invite as editor"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Invite</span></button>
+        </form>
+        <div id="accessMsg" class="muted" role="status" style="margin-top:8px"></div>
       </details>
     </section>
   </div>
@@ -1041,6 +1109,20 @@ function adminRoute() {
 }
 function sharedRosterList() { return normalizeRoster(state.trainers.filter(t => t.source === 'shared')); }
 function rosterDirty() { return state.rosterLoaded ? JSON.stringify(sharedRosterList()) !== state.rosterSnapshot : null; }
+const TYPE_META = {
+  'Personal Trainer': { icon: 'dumbbell', cls: 't-pt' },
+  'Yoga Teacher': { icon: 'leaf', cls: 't-yoga' },
+  'Wellness Coach': { icon: 'heart', cls: 't-well' }
+};
+function ico(name, label) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>' + (label ? '<span class="sr">' + esc(label) + '</span>' : ''); }
+const adminUi = { type: '', rows: lsGet('rfw.adminrows.v1') === true };
+function trainerStatus(t) {
+  const r = state.results[t.id];
+  if (!r) return { cls: 's-none', tip: 'Not checked' };
+  if (r.status === 'ok') return { cls: 's-ok', tip: 'Calendar readable' };
+  if (r.status === 'pending') return { cls: 's-pend', tip: 'Checking…' };
+  return { cls: 's-err', tip: r.error || 'Calendar problem' };
+}
 function renderAdminPanel() {
   const pat = getPat();
   const route = adminRoute();
@@ -1053,6 +1135,10 @@ function renderAdminPanel() {
   if (!route) return;
   const shared = state.trainers.filter(t => t.source === 'shared');
   const dirty = rosterDirty();
+  const snap = state.rosterSnapshot ? JSON.parse(state.rosterSnapshot) : [];
+  const published = new Set(snap.map(x => x.calendarId.toLowerCase()));
+  const current = new Set(shared.map(t => t.calendarId.toLowerCase()));
+  const changes = shared.filter(t => !published.has(t.calendarId.toLowerCase())).length + snap.filter(x => !current.has(x.calendarId.toLowerCase())).length;
   document.querySelectorAll('#adminNav a').forEach(a => {
     if (a.dataset.route === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -1060,30 +1146,69 @@ function renderAdminPanel() {
   $('adminCount').textContent = shared.length;
   $('dirtyDot').hidden = !dirty;
   $('publishBar').hidden = !dirty || route === 'publish';
+  $('dirtyCount').textContent = changes || '';
   const chip = $('syncChip');
-  if (dirty === null) { chip.className = 'chip bad'; chip.textContent = 'roster.json did not load'; }
-  else if (dirty) { chip.className = 'chip warn'; chip.textContent = 'Unpublished changes'; }
-  else { chip.className = 'chip ok'; chip.textContent = 'Everything is published'; }
-  const published = new Set(state.rosterSnapshot ? JSON.parse(state.rosterSnapshot).map(x => x.calendarId.toLowerCase()) : []);
-  $('rosterFilterWrap').hidden = shared.length <= 5;
-  const q = shared.length > 5 ? $('rosterFilter').value.trim().toLowerCase() : '';
-  const shown = q ? shared.filter(t => (t.name + ' ' + t.type + ' ' + t.calendarId).toLowerCase().indexOf(q) !== -1) : shared;
-  $('adminList').innerHTML = shown.map(t =>
-    '<li><span class="av" aria-hidden="true">' + esc((t.name || '?').charAt(0).toUpperCase()) + '</span>' +
-    '<span class="who"><span class="nm">' + esc(t.name) + '</span><span class="cid">' + esc(t.calendarId) + '</span></span>' +
-    '<span class="pill">' + esc(t.type) + '</span>' +
-    (state.rosterLoaded && !published.has(t.calendarId.toLowerCase()) ? '<span class="tag">Not published yet</span>' : '') +
-    '<button type="button" data-admin-remove="' + esc(t.id) + '" aria-label="Remove ' + esc(t.name) + '">Remove</button></li>').join('') ||
-    (shared.length ? '<li class="muted">No coaches match that filter.</li>' : '<li class="muted">No shared coaches yet. Use Add a coach to create the first one.</li>');
-  $('pubSummary').textContent = dirty === null ? 'The current roster could not be loaded, so publishing is blocked. Reload the page.'
-    : dirty ? 'Ready to publish: ' + shared.length + ' coach' + (shared.length === 1 ? '' : 'es') + ' in the roster. GitHub has ' + JSON.parse(state.rosterSnapshot).length + '.'
-    : 'Nothing to publish. GitHub already has these ' + shared.length + ' coach' + (shared.length === 1 ? '' : 'es') + '.';
-  $('ghPat').placeholder = pat ? 'Token saved; paste a new one to replace it' : 'GitHub personal access token (repo scope)';
+  if (dirty === null) { chip.className = 'chip bad'; chip.title = 'roster.json did not load'; chip.innerHTML = ico('alert', 'roster.json did not load'); }
+  else if (dirty) { chip.className = 'chip warn'; chip.title = 'Unpublished changes'; chip.innerHTML = ico('hourglass', 'Unpublished changes'); }
+  else { chip.className = 'chip ok'; chip.title = 'Everything is published'; chip.innerHTML = ico('check-circle', 'Everything is published'); }
+
+  const q = $('rosterFilter').value.trim().toLowerCase();
+  const shown = shared.filter(t => (!adminUi.type || t.type === adminUi.type) &&
+    (!q || (t.name + ' ' + t.type + ' ' + t.calendarId).toLowerCase().indexOf(q) !== -1));
+  document.querySelectorAll('#typeChips [data-ftype]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ftype === adminUi.type)));
+  $('btnRows').setAttribute('aria-pressed', String(adminUi.rows)); $('btnRows').classList.toggle('on', adminUi.rows);
+  $('adminList').classList.toggle('rows', adminUi.rows);
+  $('adminList').innerHTML = shown.map(t => {
+    const m = TYPE_META[t.type] || TYPE_META['Personal Trainer'], st = trainerStatus(t);
+    return '<li class="tile ' + m.cls + '">' +
+      (state.rosterLoaded && !published.has(t.calendarId.toLowerCase()) ? '<span class="new" title="Not published yet">' + ico('upload') + '<span class="sr">Not published yet</span></span>' : '') +
+      '<span class="av" title="' + esc(t.type) + '">' + ico(m.icon) + '<span class="st ' + st.cls + '" title="' + esc(st.tip) + '"></span></span>' +
+      '<span class="who"><span class="nm" title="' + esc(t.name) + '">' + esc(t.name) + '</span><span class="cid" title="' + esc(t.calendarId) + '">' + esc(t.calendarId) + '</span></span>' +
+      '<span class="acts">' +
+      '<button type="button" class="ib ok" data-verify="' + esc(t.id) + '" title="Check calendar" aria-label="Check calendar of ' + esc(t.name) + '">' + ico('check-circle') + '</button>' +
+      '<button type="button" class="ib" data-view="' + esc(t.id) + '" title="View calendar" aria-label="View calendar of ' + esc(t.name) + '">' + ico('calendar') + '</button>' +
+      '<button type="button" class="ib danger" data-admin-remove="' + esc(t.id) + '" title="Remove" aria-label="Remove ' + esc(t.name) + '">' + ico('trash') + '</button>' +
+      '</span></li>';
+  }).join('') || '<li class="tile empty">' + ico(shared.length ? 'search' : 'users') + '<span style="margin-left:8px">' + (shared.length ? 'No coaches match' : 'No shared coaches yet') + '</span></li>';
+
+  $('addQueue').innerHTML = shared.filter(t => state.rosterLoaded && !published.has(t.calendarId.toLowerCase())).map(t => {
+    const m = TYPE_META[t.type] || TYPE_META['Personal Trainer'];
+    return '<span class="qchip ' + m.cls + '" title="Not published yet">' + ico(m.icon) + esc(t.name) + '</span>';
+  }).join('');
+
+  const box = (icon, n, cls) => '<span class="box ' + (cls || '') + '">' + ico(icon) + '<b>' + n + '</b></span>';
+  $('pubSummary').setAttribute('aria-label', dirty === null ? 'The current roster could not be loaded, so publishing is blocked.'
+    : dirty ? 'Ready to publish: ' + shared.length + ' coach' + (shared.length === 1 ? '' : 'es') + ' in the roster. GitHub has ' + snap.length + '.'
+    : 'Nothing to publish. GitHub already has these ' + shared.length + ' coach' + (shared.length === 1 ? '' : 'es') + '.');
+  $('pubSummary').innerHTML = dirty === null ? '<span class="box" style="color:#a12b24">' + ico('alert') + '</span>'
+    : box('upload', snap.length) + '<span class="mid">' + ico(dirty ? 'arrow' : 'check') + '</span>' + box('users', shared.length, dirty ? 'dirty' : '') +
+      '<span class="sr">' + (dirty ? 'Ready to publish: ' + shared.length + ' coaches in the roster. GitHub has ' + snap.length + '.' : 'Nothing to publish.') + '</span>';
+  $('ghPat').placeholder = pat ? 'Token saved' : 'Token';
   $('btnClearPat').hidden = !pat;
-  $('patStatus').textContent = pat
-    ? 'A token is saved in this browser only. Anyone who can use this browser profile can read it, so clear it on shared computers.'
-    : 'No token saved. Paste one to enable saving. It is stored only in this browser.';
+  $('patStatus').className = 'keystate' + (pat ? ' on' : '');
+  $('patStatus').title = pat ? 'A token is saved in this browser only. Clear it on shared computers.' : 'No token saved. Paste one to enable publishing.';
+  $('patStatus').innerHTML = ico('key') + '<span>' + (pat ? 'Token saved' : 'No token') + '</span>';
   if (pat && state.adminWhoFor !== pat) verifyAdmin(pat); else renderWho();
+}
+async function adminVerify(id) {
+  const t = state.trainers.find(x => x.id === id);
+  if (!t) return;
+  if (!state.signedIn) { $('adminMsg').textContent = 'Sign in with Google on the Availability page first.'; return; }
+  state.results[id] = { status: 'pending' }; renderAdminPanel();
+  const r = await loadTrainer(t, state.date, true);
+  state.results[id] = r; renderAdminPanel(); renderAll();
+  $('adminMsg').textContent = r.status === 'ok' ? t.name + ': calendar OK, ' + r.events.length + ' event' + (r.events.length === 1 ? '' : 's') + ' on ' + state.date : t.name + ': ' + r.error;
+}
+function adminViewAgenda(id) {
+  const t = state.trainers.find(x => x.id === id);
+  if (!t) return;
+  state.q = t.name; $('search').value = t.name;
+  location.hash = '#availability';
+  renderAll();
+}
+function syncTypeSeg() {
+  const v = $('adminType').value;
+  document.querySelectorAll('#typeSeg [data-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === v)));
 }
 function ghHeaders() { return { Authorization: 'token ' + getPat(), Accept: 'application/vnd.github+json' }; }
 async function ghApi(path, opts) {
@@ -1100,9 +1225,10 @@ function renderWho() {
   const chip = $('whoChip'), w = state.adminWho;
   if (!getPat() || !w) { chip.hidden = true; return; }
   chip.hidden = false;
-  if (w.error) { chip.className = 'chip bad'; chip.textContent = 'Token problem: ' + w.error; }
-  else if (!w.canPush) { chip.className = 'chip warn'; chip.textContent = 'Signed in as ' + w.login + ' (cannot publish)'; }
-  else { chip.className = 'chip ok'; chip.textContent = 'Signed in as ' + w.login + (w.canAdmin ? ' (owner)' : ' (editor)'); }
+  if (w.error) { chip.className = 'chip bad'; chip.title = 'Token problem'; chip.innerHTML = ico('alert') + '<span>Token problem: ' + esc(w.error) + '</span>'; return; }
+  const label = 'Signed in as ' + w.login + (w.canPush ? (w.canAdmin ? ' (owner)' : ' (editor)') : ' (cannot publish)');
+  chip.className = 'chip ' + (w.canPush ? 'ok' : 'warn'); chip.title = label;
+  chip.innerHTML = '<span class="avs" aria-hidden="true">' + esc(w.login.charAt(0).toUpperCase()) + '</span><span class="sr">' + esc(label) + '</span>';
 }
 async function verifyAdmin(pat) {
   state.adminWhoFor = pat; state.adminWho = null; renderWho();
@@ -1114,25 +1240,25 @@ async function verifyAdmin(pat) {
   } catch (e) { state.adminWho = { error: e.message }; }
   renderWho();
 }
-function accessRow(u, tagHtml, btnHtml) {
-  return '<li><span class="av" aria-hidden="true">' + esc(u.charAt(0).toUpperCase()) + '</span><span class="who"><span class="nm">' + esc(u) + '</span></span>' + tagHtml + btnHtml + '</li>';
+function accessRow(u, roleHtml, btnHtml) {
+  return '<li class="tile"><span class="av" style="--tc:#374151">' + ico('user') + '</span><span class="who"><span class="nm">' + esc(u) + '</span></span>' + roleHtml + btnHtml + '</li>';
 }
 async function loadAccess() {
   const need = !getPat();
   $('accessNeedToken').hidden = !need;
-  if (need) { $('accessList').innerHTML = '<li class="muted">Paste a token to load this list.</li>'; $('inviteList').innerHTML = '<li class="muted">None.</li>'; return; }
+  if (need) { $('accessList').innerHTML = '<li class="tile empty">' + ico('key') + '</li>'; $('inviteList').innerHTML = '<li class="tile empty">None</li>'; return; }
   $('accessMsg').textContent = 'Loading…';
   try {
     const users = await ghApi('/repos/' + GH_REPO + '/collaborators?per_page=100');
     const me = state.adminWho && state.adminWho.login;
     $('accessList').innerHTML = users.map(u => accessRow(u.login,
-      '<span class="pill">' + (u.permissions && u.permissions.admin ? 'Owner / admin' : u.permissions && u.permissions.push ? 'Editor' : 'Read only') + '</span>',
-      (u.permissions && u.permissions.admin) || u.login === me ? '' : '<button type="button" data-access-remove="' + esc(u.login) + '">Remove access</button>')).join('') ||
-      '<li class="muted">No one yet.</li>';
+      '<span class="role">' + (u.permissions && u.permissions.admin ? 'Owner / admin' : u.permissions && u.permissions.push ? 'Editor' : 'Read only') + '</span>',
+      (u.permissions && u.permissions.admin) || u.login === me ? '' : '<button type="button" class="ib danger" data-access-remove="' + esc(u.login) + '" title="Remove access" aria-label="Remove access for ' + esc(u.login) + '">' + ico('trash') + '</button>')).join('') ||
+      '<li class="tile empty">None</li>';
     let inv = [];
     try { inv = await ghApi('/repos/' + GH_REPO + '/invitations'); } catch (e) { inv = []; }
-    $('inviteList').innerHTML = inv.map(i => accessRow((i.invitee && i.invitee.login) || 'unknown', '<span class="tag">Waiting for them to accept</span>',
-      '<button type="button" data-invite-cancel="' + esc(i.id) + '">Cancel invite</button>')).join('') || '<li class="muted">None.</li>';
+    $('inviteList').innerHTML = inv.map(i => accessRow((i.invitee && i.invitee.login) || 'unknown', '<span class="role" title="Waiting for them to accept">' + ico('hourglass') + '<span class="sr">Waiting for them to accept</span></span>',
+      '<button type="button" class="ib danger" data-invite-cancel="' + esc(i.id) + '" title="Cancel invite" aria-label="Cancel invite">' + ico('trash') + '</button>')).join('') || '<li class="tile empty">None</li>';
     $('accessMsg').textContent = '';
   } catch (e) {
     $('accessMsg').textContent = (e.status === 403 || e.status === 404)
@@ -1454,6 +1580,7 @@ function renderAll() {
   $('mobileList').hidden = !!reason;
   if (!reason) { renderGrid(); renderMobile(); updateNow(); }
   hideTip();
+  if (!$('adminPanel').hidden) renderAdminPanel();
 }
 
 /* ==========================================================================
@@ -1522,6 +1649,7 @@ async function init() {
     if (err) return;
     $('adminName').value = ''; $('adminCal').value = ''; $('adminType').selectedIndex = 0;
     $('addNext').hidden = false;
+    syncTypeSeg();
     $('adminName').focus();
   });
   $('accessForm').addEventListener('submit', e => { e.preventDefault(); inviteAdmin($('inviteUser').value); });
@@ -1546,8 +1674,28 @@ async function init() {
     if (b && adminRemoveTrainer(b.dataset.adminRemove)) $('adminMsg').textContent = 'Removed from the shared list. Click "Save roster to GitHub" to publish it.';
   });
   $('btnSaveRoster').addEventListener('click', saveRosterToGitHub);
+  $('adminList').addEventListener('click', e => {
+    const v = e.target.closest('[data-verify]'); if (v) { adminVerify(v.dataset.verify); return; }
+    const w = e.target.closest('[data-view]'); if (w) adminViewAgenda(w.dataset.view);
+  });
+  $('typeChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-ftype]');
+    if (!b) return;
+    adminUi.type = adminUi.type === b.dataset.ftype ? '' : b.dataset.ftype;
+    renderAdminPanel();
+  });
+  $('btnRows').addEventListener('click', () => { adminUi.rows = !adminUi.rows; lsSet('rfw.adminrows.v1', adminUi.rows); renderAdminPanel(); });
+  $('btnViewAll').addEventListener('click', () => { state.q = ''; $('search').value = ''; });
+  $('typeSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-type]');
+    if (!b) return;
+    $('adminType').value = b.dataset.type;
+    syncTypeSeg();
+  });
+  $('adminMsg').addEventListener('click', () => { $('adminMsg').textContent = ''; });
   window.addEventListener('hashchange', () => {
     $('addNext').hidden = true;
+    $('adminMsg').textContent = '';
     renderAdminPanel();
     updateNow();
     window.scrollTo(0, 0);
