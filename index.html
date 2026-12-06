@@ -420,7 +420,7 @@ details.adv[open] > summary { color: var(--ink); }
     <h2>1. Google Cloud setup (one time)</h2>
     <ol>
       <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> and create a project.</li>
-      <li>APIs &amp; Services &rarr; Library &rarr; enable <b>Google Calendar API</b>.</li>
+      <li>APIs &amp; Services &rarr; Library &rarr; enable <b>Google Calendar API</b>. To use the automatic invite email, also enable <b>Gmail API</b> and add the scope <code>https://www.googleapis.com/auth/gmail.send</code> under Google Auth Platform &rarr; Data access.</li>
       <li>APIs &amp; Services &rarr; <b>OAuth consent screen</b>: choose an app name and support email and add the scope <code>https://www.googleapis.com/auth/calendar.readonly</code>. Keep the app in <b>Testing</b> and add the owner's Google email and <b>each team member's Google email</b> as <b>test users</b>. Note: user type <b>External</b> in Testing mode is capped at <b>100 test users</b>. If you use a <b>Google Workspace</b> organization, choose user type <b>Internal</b> instead: no test users are needed and everyone in the organization can sign in.</li>
       <li>Credentials &rarr; Create credentials &rarr; <b>OAuth client ID</b> &rarr; type <b>Web application</b>. Under <b>Authorized JavaScript origins</b> add <b>both</b>:
         <ul>
@@ -1327,6 +1327,95 @@ async function inviteAdmin(username) {
 function onAdminRoute() {
   if (adminRoute() === 'access') loadAccess();
 }
+/* ==========================================================================
+   INVITE EMAIL: when a trainer is added, email them how to share their calendar.
+   Sent through the Gmail API from the signed-in admin's own account (gmail.send
+   scope, requested only when the first invite is sent). If sending is not possible,
+   a prefilled mailto: link is offered instead.
+   ========================================================================== */
+const MAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
+let mailTok = null;
+function looksLikeEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && !/@group\.calendar\.google\.com$/i.test(s) && !/@resource\.calendar\.google\.com$/i.test(s); }
+function inviteSubject() { return 'Share your Google Calendar with RunFitWell'; }
+function inviteBody(name) {
+  const url = location.origin + location.pathname;
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  return [
+    'Hi ' + first + ',',
+    '',
+    'You were added to the RunFitWell trainer availability dashboard. To show your free and busy times there, please share your Google Calendar with the Google account used to sign in to the dashboard.',
+    '',
+    'Step by step:',
+    '1. Open Google Calendar on a computer: https://calendar.google.com',
+    '2. On the left, under "My calendars", hover over your calendar and click the three dots, then "Settings and sharing".',
+    '3. Scroll to "Share with specific people or groups" and click "Add people and groups".',
+    '4. Enter the email address of the person who manages the dashboard (the sender of this email).',
+    '5. In "Permissions", choose "See all event details" (or higher).',
+    '6. Click "Send". You are done.',
+    '',
+    'Only events are read; nothing in your calendar is changed. You can stop sharing at any time in the same settings page.',
+    '',
+    'Dashboard: ' + url,
+    '',
+    'Thank you!'
+  ].join('\r\n');
+}
+function mailtoLink(to, name) {
+  return 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(inviteSubject()) + '&body=' + encodeURIComponent(inviteBody(name).replace(/\r\n/g, '\n'));
+}
+function getMailToken() {
+  return new Promise((resolve, reject) => {
+    if (mailTok && mailTok.exp > Date.now() + 30000) { resolve(mailTok.token); return; }
+    if (!googleReady) { reject(new Error('Google sign-in is not ready')); return; }
+    const c = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID, scope: MAIL_SCOPE,
+      callback: r => {
+        if (!r || r.error) { reject(new Error((r && (r.error_description || r.error)) || 'permission denied')); return; }
+        if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, MAIL_SCOPE)) { reject(new Error('permission to send email was not granted')); return; }
+        mailTok = { token: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
+        resolve(mailTok.token);
+      },
+      error_callback: e => reject(new Error('the permission window was closed' + (e && e.type ? ' (' + e.type + ')' : '')))
+    });
+    c.requestAccessToken({ prompt: '' });
+  });
+}
+function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64url(str) { return b64(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function sendInviteEmail(to, name) {
+  const token = await getMailToken();
+  const raw = [
+    'To: ' + to,
+    'Subject: =?UTF-8?B?' + b64(inviteSubject()) + '?=',
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(inviteBody(name))
+  ].join('\r\n');
+  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raw: b64url(raw) })
+  });
+  if (!res.ok) {
+    let m = 'Gmail error ' + res.status;
+    try { const j = await res.json(); if (j.error && j.error.message) m += ': ' + j.error.message; } catch (e) { /* ignore */ }
+    if (res.status === 401) mailTok = null;
+    throw new Error(m);
+  }
+}
+function inviteFlow(name, calId, baseMsg) {
+  const el = $('adminMsg');
+  if (!looksLikeEmail(calId)) { el.textContent = baseMsg; return; }
+  el.textContent = baseMsg + ' Sending the invite email...';
+  sendInviteEmail(calId, name).then(() => {
+    el.textContent = baseMsg + ' Invite email sent to ' + calId + '.';
+  }).catch(err => {
+    el.innerHTML = esc(baseMsg + ' Could not send the invite email (' + (err && err.message || 'unknown error') + '). ') +
+      '<a href="' + esc(mailtoLink(calId, name)) + '">Open it in your email app</a>';
+  });
+}
 function adminAddTrainer(name, calId, type) {
   name = name.trim(); calId = calId.trim();
   if (!name || !calId) return 'Enter both a name and a calendar ID.';
@@ -1682,9 +1771,10 @@ async function init() {
   $('btnClearPat').addEventListener('click', clearPat);
   $('adminForm').addEventListener('submit', e => {
     e.preventDefault();
-    const err = adminAddTrainer($('adminName').value, $('adminCal').value, $('adminType').value);
-    $('adminMsg').textContent = err || 'Added to the shared list. Click "Save roster to GitHub" to publish it.';
-    if (err) return;
+    const nm = $('adminName').value.trim(), cal = $('adminCal').value.trim();
+    const err = adminAddTrainer(nm, cal, $('adminType').value);
+    if (err) { $('adminMsg').textContent = err; return; }
+    inviteFlow(nm, cal, 'Added to the shared list. Click "Save roster to GitHub" to publish it.');
     $('adminName').value = ''; $('adminCal').value = ''; $('adminType').selectedIndex = 0;
     $('addNext').hidden = false;
     syncTypeSeg();
@@ -1734,10 +1824,10 @@ async function init() {
   });
   $('quickAdd').addEventListener('submit', e => {
     e.preventDefault();
-    const name = $('qName').value;
-    const err = adminAddTrainer(name, $('qCal').value, $('qType').value);
-    $('adminMsg').textContent = err || name.trim() + ' added. Publish to make it live.';
-    if (err) return;
+    const name = $('qName').value.trim(), cal = $('qCal').value.trim();
+    const err = adminAddTrainer(name, cal, $('qType').value);
+    if (err) { $('adminMsg').textContent = err; return; }
+    inviteFlow(name, cal, name + ' added. Publish to make it live.');
     $('qName').value = ''; $('qCal').value = ''; $('qType').selectedIndex = 0;
     syncQuickSeg();
     $('qName').focus();
@@ -1748,7 +1838,7 @@ async function init() {
     $('adminType').value = b.dataset.type;
     syncTypeSeg();
   });
-  $('adminMsg').addEventListener('click', () => { $('adminMsg').textContent = ''; });
+  $('adminMsg').addEventListener('click', e => { if (e.target.closest('a')) return; $('adminMsg').textContent = ''; });
   window.addEventListener('hashchange', () => {
     $('addNext').hidden = true;
     $('adminMsg').textContent = '';
