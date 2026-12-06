@@ -283,6 +283,26 @@ details.adv[open] > summary { color: var(--ink); }
   .tile .acts { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .tile, .qchip, .publishbar .pulse, .tile .st.s-pend { animation: none; transition: none; } }
+
+/* ===== LANDING + HELP ===== */
+.hero { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 150px); padding: 24px 0; }
+.hero-card { position: relative; width: min(440px, 100%); text-align: center; padding: 48px 36px 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(16,24,40,.10), 0 2px 6px rgba(16,24,40,.05); }
+.hero-ic { display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 20px; background: var(--ink); color: #fff; margin-bottom: 18px; }
+.hero-ic .ic { width: 32px; height: 32px; }
+.hero-card h1 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.3px; }
+.hero-sub { margin: 6px 0 28px; color: var(--muted); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
+.hero-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 54px; padding: 0 22px; border-radius: 14px; border: 1px solid #c4c9cf;
+  background: #fff; color: var(--ink); font-size: 16px; font-weight: 650; cursor: pointer; box-shadow: 0 1px 2px rgba(16,24,40,.06); transition: box-shadow .15s, transform .1s, background .15s; }
+.hero-btn:hover:not(:disabled) { background: #f8f9fa; box-shadow: 0 6px 18px rgba(16,24,40,.14); }
+.hero-btn:active:not(:disabled) { transform: scale(.98); }
+.hero-btn .g { width: 22px; height: 22px; flex: none; }
+.hero-help { position: absolute; top: 14px; right: 14px; display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 9px; color: var(--muted); text-decoration: none; }
+.hero-help:hover { background: #f0f2f4; color: var(--ink); }
+.helpwrap { padding-top: 20px; padding-bottom: 48px; }
+.doc { max-width: 880px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 30px 30px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.doc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.doc-head h1 { font-size: 22px; }
 </style>
 </head>
 <body>
@@ -317,10 +337,11 @@ details.adv[open] > summary { color: var(--ink); }
   <div class="links">
     <a href="#availability" id="navDash">Availability</a>
     <a href="#admin" id="navAdmin" hidden>Admin</a>
+    <a href="#help" id="navHelp">Help</a>
   </div>
 </nav>
 <div class="wrap" id="viewDash">
-  <header class="top">
+  <header class="top" id="topbar">
     <h1>Trainer availability <span class="sub">RunFitWell · read-only view</span></h1>
     <div class="group" id="authBox" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <span id="authStatus" class="muted" aria-live="polite">Not signed in</span>
@@ -331,7 +352,17 @@ details.adv[open] > summary { color: var(--ink); }
 
   <div id="banner" class="banner err" role="alert" hidden></div>
 
-  <section class="toolbar" aria-label="Controls">
+  <section class="hero" id="hero" hidden aria-label="Welcome">
+    <div class="hero-card">
+      <span class="hero-ic" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span>
+      <h1>Trainer availability</h1>
+      <p class="hero-sub">RunFitWell</p>
+      <button id="btnHeroSignIn" class="hero-btn" type="button"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign in with Google</span></button>
+      <a class="hero-help" href="#help" title="Help" aria-label="Help"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></a>
+    </div>
+  </section>
+
+  <section class="toolbar" id="toolbar" aria-label="Controls">
     <div class="group" role="group" aria-label="Date">
       <button id="btnPrev" type="button" aria-label="Previous day">&larr;</button>
       <input id="dateInput" type="date" aria-label="Selected date (up to one year ahead)">
@@ -350,7 +381,7 @@ details.adv[open] > summary { color: var(--ink); }
     </div>
   </section>
 
-  <div class="legend" aria-label="Legend">
+  <div class="legend" id="legendBar" aria-label="Legend">
     <span class="item"><span class="sw f"></span> Free</span>
     <span class="item"><span class="sw b"></span> Busy</span>
     <span class="item"><span class="sw n"></span> No data</span>
@@ -377,18 +408,11 @@ details.adv[open] > summary { color: var(--ink); }
       <textarea id="exportBox" class="export" readonly aria-label="Roster JSON to paste into roster.json"></textarea>
       <button id="btnExportCopy" type="button">Copy JSON</button> <span id="exportMsg" class="muted" role="status"></span>
     </div>
-    <form class="add" id="addForm" autocomplete="off" aria-label="Add a trainer on this browser only">
-      <strong style="flex:1 1 100%">Add a trainer (local addition, this browser only)</strong>
-      <input id="addName" type="text" placeholder="Trainer name" aria-label="Trainer name" maxlength="60" required>
-      <input id="addCal" type="text" placeholder="Google email or calendar ID" aria-label="Google email or calendar ID" required>
-      <select id="addType" aria-label="Professional type" required></select>
-      <button class="primary" type="submit">Add on this browser</button>
-    </form>
-    <div id="addMsg" class="muted" role="status"></div>
   </details>
-
-  <details class="panel readme" open id="readme">
-    <summary>README – setup, deploy and sharing</summary>
+</div>
+<main class="wrap helpwrap" id="viewHelp" hidden aria-label="Help">
+  <article class="doc readme" id="readme">
+    <div class="doc-head"><a class="ib" href="#availability" title="Back" aria-label="Back"><svg class="ic" style="transform:rotate(180deg)" aria-hidden="true"><use href="#i-arrow"/></svg></a><h1>Help and setup</h1></div>
 
     <h2>What this is</h2>
     <p>A read-only dashboard of trainer availability (<code>index.html</code> plus <code>roster.json</code>), meant to be deployed as a static site at a fixed URL. The owner and each team member sign in once with their <b>own</b> Google account; the token stays in <b>their own browser's</b> localStorage and the page shows live data on every visit. There is no backend. Booking stays in GoHighLevel.</p>
@@ -437,7 +461,6 @@ details.adv[open] > summary { color: var(--ink); }
       <li><b>Admin panel:</b> open the site with <code>#admin</code> at the end of the URL (or use any browser where a token is already saved). Add or remove shared trainers, then click <b>Save roster to GitHub</b>. This commits <code>roster.json</code> to the <code>main</code> branch with a GitHub token that has repo write access (a classic token with <code>repo</code> scope, or a fine-grained token with Contents read and write on this repository). Saving is blocked if <code>roster.json</code> did not load on the page, and nothing is written if <code>roster.json</code> changed on GitHub after the page loaded: reload, re-apply the change, then save again.</li>
       <li>The token is stored only in the browser's localStorage. The <code>#admin</code> address only keeps the panel out of sight; the token is what allows changes. Use <b>Clear token</b> on shared computers.</li>
       <li><b>Hosting note:</b> the admin Save writes to GitHub. A host that is not connected to the repository (for example a Netlify Drop folder) will not show the change until you upload <code>roster.json</code> again. GitHub Pages, or a Netlify site linked to the repository, updates automatically after a short publish delay.</li>
-      <li>The in-page "Add a trainer" form is a <b>local addition</b>: it is stored only in that browser's localStorage (trainers saved before the type existed default to Personal Trainer).</li>
       <li>The page merges both lists, deduped by calendar ID (the shared roster wins).</li>
       <li><b>Updating the roster without the admin panel:</b> click <b>Export roster</b>, paste the JSON over the contents of <code>roster.json</code> and redeploy.</li>
       <li>The type shows as a small label on each trainer and drives the <b>Type</b> filter. Overlap counts use only the trainers visible after all filters (search, type, hide no data). The date picker goes up to one year ahead of today.</li>
@@ -458,8 +481,8 @@ details.adv[open] > summary { color: var(--ink); }
 
         <h2>Statuses</h2>
     <p>A 30-minute slot is <b>busy</b> if any event overlaps it, except cancelled events, events marked "Free" (transparent) and events the trainer declined. All-day events make the whole day busy. A trainer with a failed or missing calendar shows <b>no data</b> (gray). <b>Overlap</b> = at least <code>OVERLAP_MIN</code> visible trainers free in the same slot.</p>
-  </details>
-</div>
+  </article>
+</main>
 <main class="admin-shell" id="adminPanel" hidden aria-label="Admin">
   <aside class="side">
     <nav aria-label="Admin sections" id="adminNav">
@@ -1064,20 +1087,8 @@ function exportRosterJson(trainers) {
 function fillTypeSelects() {
   const opt = t => '<option value="' + esc(t) + '">' + esc(t) + '</option>';
   $('typeFilter').innerHTML = '<option value="">All types</option>' + PROFESSIONAL_TYPES.map(opt).join('');
-  $('addType').innerHTML = '<option value="" disabled selected>Professional type…</option>' + PROFESSIONAL_TYPES.map(opt).join('');
   $('adminType').innerHTML = '<option value="" disabled selected>Professional type…</option>' + PROFESSIONAL_TYPES.map(opt).join('');
   $('qType').innerHTML = '<option value="" disabled selected>Professional type…</option>' + PROFESSIONAL_TYPES.map(opt).join('');
-}
-function addTrainer(name, calId, type) {
-  name = name.trim(); calId = calId.trim();
-  if (!name || !calId) return 'Enter both a name and a Google email or calendar ID.';
-  if (PROFESSIONAL_TYPES.indexOf(type) === -1) return 'Choose a professional type.';
-  if (/\s/.test(calId)) return 'The calendar ID cannot contain spaces.';
-  if (state.trainers.some(t => t.calendarId.toLowerCase() === calId.toLowerCase())) return 'That calendar is already in the roster.';
-  state.local.push({ name: name.slice(0, 60), calendarId: calId, type });
-  saveLocal();
-  rebuildRoster();
-  return null;
 }
 function removeTrainer(id) {
   const t = state.trainers.find(x => x.id === id);
@@ -1143,10 +1154,13 @@ function renderAdminPanel() {
   const route = adminRoute();
   $('navAdmin').hidden = !pat && !route;
   $('navAdmin').classList.toggle('active', !!route);
-  $('navDash').classList.toggle('active', !route);
-  $('viewDash').hidden = !!route;
+  $('navDash').classList.toggle('active', !route && location.hash !== '#help');
+  const help = location.hash === '#help';
+  $('viewDash').hidden = !!route || help;
+  $('viewHelp').hidden = !help;
+  $('navHelp').classList.toggle('active', help);
   $('adminPanel').hidden = !route;
-  document.title = route ? 'Admin – ' + ADMIN_SECTIONS[route] + ' · RunFitWell' : 'RunFitWell – Trainer availability';
+  document.title = route ? 'Admin – ' + ADMIN_SECTIONS[route] + ' · RunFitWell' : help ? 'Help · RunFitWell' : 'RunFitWell – Trainer availability';
   if (!route) return;
   const shared = state.trainers.filter(t => t.source === 'shared');
   const dirty = rosterDirty();
@@ -1480,7 +1494,7 @@ function renderMobile() {
   $('mobileList').innerHTML = h;
 }
 function emptyReason() {
-  if (!state.trainers.length) return 'No trainers yet. Add them to roster.json (or the admin panel at #admin), or open "Trainers" below to add one on this browser.';
+  if (!state.trainers.length) return 'No trainers yet. Add them in the admin area (#admin).';
   if (state.refreshing && !Object.keys(state.results).length) return 'Refreshing your session…';
   if (!state.signedIn && !Object.keys(state.results).length) return 'Sign in with Google to load availability.';
   if (!view.vis.length) return 'No trainers match the current filters.';
@@ -1574,6 +1588,9 @@ function renderBanner() {
   b.innerHTML = msgs.map(m => '<div>' + esc(m) + '</div>').join('') + extra;
 }
 function renderToolbarState() {
+  const landing = !state.signedIn && !state.refreshing && !Object.keys(state.results).length;
+  $('hero').hidden = !landing;
+  $('topbar').hidden = landing; $('toolbar').hidden = landing; $('legendBar').hidden = landing; $('trainerPanel').hidden = landing;
   $('legendMin').textContent = OVERLAP_THRESHOLD;
   $('dateLabel').textContent = fmtDateLabel(state.date);
   {
@@ -1600,7 +1617,8 @@ function renderAll() {
   const vis = applyFilters(all);
   view = { all, vis, counts: countFree(vis, GRID) };
   const reason = emptyReason();
-  $('emptyMsg').hidden = !reason;
+  const landing = !$('hero').hidden;
+  $('emptyMsg').hidden = !reason || landing;
   $('emptyMsg').textContent = reason;
   $('gridScroll').hidden = !!reason;
   $('mobileList').hidden = !!reason;
@@ -1641,6 +1659,7 @@ async function init() {
   $('dateInput').addEventListener('change', e => setDate(e.target.value));
   $('btnRefresh').addEventListener('click', () => loadAll(true));
   $('btnSignIn').addEventListener('click', signIn);
+  $('btnHeroSignIn').addEventListener('click', signIn);
   $('btnSignOut').addEventListener('click', signOut);
   $('btnExport').addEventListener('click', () => {
     $('exportBox').value = exportRosterJson(state.trainers);
@@ -1652,15 +1671,6 @@ async function init() {
     let ok = false;
     try { await navigator.clipboard.writeText($('exportBox').value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
     $('exportMsg').textContent = ok ? 'Copied. Paste it into roster.json and redeploy.' : 'Select the text and copy it manually.';
-  });
-  $('addForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const err = addTrainer($('addName').value, $('addCal').value, $('addType').value);
-    $('addMsg').textContent = err || 'Trainer added.';
-    if (err) return;
-    $('addName').value = ''; $('addCal').value = ''; $('addType').selectedIndex = 0;
-    renderTrainerPanel();
-    if (state.signedIn) loadAll(false); else renderAll();
   });
   $('trainerList').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) removeTrainer(b.dataset.remove); });
   $('ghPat').addEventListener('change', e => {
