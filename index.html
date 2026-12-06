@@ -405,6 +405,7 @@ details.adv[open] > summary { color: var(--ink); }
       <select id="typeFilter" aria-label="Filter by professional type"></select>
       <label class="chk"><input id="hideNoData" type="checkbox"> Hide trainers with no data</label>
       <label class="chk"><input id="hideTitles" type="checkbox"> Hide titles</label>
+      <label class="chk"><input id="fitDay" type="checkbox"> Fit day to screen</label>
     </div>
     <div class="group" role="group" aria-label="Actions">
       <button id="btnRefresh" type="button">Refresh</button>
@@ -856,7 +857,7 @@ const state = {
   lastUpdated: null, anyCached: false, loadSeq: 0, globalMsg: [],
   local: [], refreshing: false,   // local roster additions; silent token refresh in progress
   rosterLoaded: false, rosterSnapshot: null, rosterMsg: null,   // roster.json load state; snapshot guards admin saves
-  q: '', type: '', hideNoData: false, focusId: '', hideTitles: false, panelId: ''
+  q: '', type: '', hideNoData: false, focusId: '', hideTitles: false, fitDay: true, panelId: ''
 };
 let view = { vis: [], counts: [], all: [] };
 let tokenClient = null, googleReady = false, expiryTimer = null, refreshTimer = null;
@@ -1563,7 +1564,7 @@ function applyFilters(vms) {
 function slotLabel(i) {
   const m = GRID.startMin + i * GRID.slotMin;
   if (m % 60 === 0) { const h = m / 60 % 24; return ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM'); }
-  if (i === 0) return fmtMin(m);
+  if (i === 0) return Math.floor(m / 60) + ':' + pad2(m % 60);
   return ':' + pad2(m % 60);
 }
 function stateWord(c) { return c === 'f' ? 'free' : c === 'b' ? 'busy' : 'no data'; }
@@ -1595,6 +1596,7 @@ function renderGrid() {
   });
   h += '</tbody></table><div class="ev-layer" id="evLayer"></div><div class="nowline" id="nowLine" hidden aria-hidden="true"></div>';
   $('gridInner').innerHTML = h;
+  applyFit();
   layoutEvents();
 }
 
@@ -1602,6 +1604,16 @@ function renderGrid() {
    EVENT BLOCKS: busy time drawn as dark blocks with title and time, like a calendar.
    Positioned from the measured table cells, so it is redrawn whenever the grid becomes visible.
    ========================================================================== */
+const MIN_FIT_SLOT = 26;
+function applyFit() {
+  const inner = $('gridInner'), box = $('gridScroll');
+  inner.style.removeProperty('--slotw');
+  if (!state.fitDay || !box.clientWidth) return;
+  const namew = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--namew')) || 168;
+  const avail = box.clientWidth - namew - 2 - (box.scrollHeight > box.clientHeight ? 16 : 0);
+  const w = Math.floor(avail / GRID.count);
+  if (w >= MIN_FIT_SLOT) inner.style.setProperty('--slotw', w + 'px');
+}
 function evTitle(ev) { return state.hideTitles ? 'Busy' : (ev.t || 'Busy'); }
 function evTimeText(ev) { return ev.ad || (ev.s <= 0 && ev.e >= 1440) ? 'All day' : fmtRange(ev.s, ev.e); }
 function layoutEvents() {
@@ -1973,6 +1985,7 @@ async function init() {
     $('addNext').hidden = true;
     $('adminMsg').textContent = '';
     renderAdminPanel();
+    applyFit();
     updateNow();
     layoutEvents();
     window.scrollTo(0, 0);
@@ -1990,7 +2003,10 @@ async function init() {
   grid.addEventListener('focusout', hideTip);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); if (state.panelId) closeDayPanel(); } });
   $('gridScroll').addEventListener('scroll', hideTip);
-  window.addEventListener('resize', () => { updateNow(); layoutEvents(); });
+  window.addEventListener('resize', () => { applyFit(); updateNow(); layoutEvents(); });
+  state.fitDay = lsGet('rfw.fitday.v1') !== false;
+  $('fitDay').checked = state.fitDay;
+  $('fitDay').addEventListener('change', e => { state.fitDay = e.target.checked; lsSet('rfw.fitday.v1', state.fitDay); renderAll(); });
   state.hideTitles = lsGet('rfw.hidetitles.v1') === true;
   $('hideTitles').checked = state.hideTitles;
   $('hideTitles').addEventListener('change', e => { state.hideTitles = e.target.checked; lsSet('rfw.hidetitles.v1', state.hideTitles); renderAll(); });
