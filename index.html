@@ -970,7 +970,9 @@ function describeError(err) {
   if (status === 404) return { status, msg: 'calendar not found or not shared with you' };
   if (status === 401) return { status, msg: 'session expired, sign in again' };
   if (status === 403 && /rateLimit|quota/i.test(reason || '')) return { status, msg: 'Google rate limit reached, try again in a minute' };
-  if (status === 403) return { status, msg: 'missing permission' };
+  if (status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(reason + ' ' + (r && r.message || ''))) return { status, msg: 'Google Calendar API is not enabled in the Google Cloud project' };
+  if (status === 403 && /insufficientPermissions|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(reason + ' ' + (r && r.message || ''))) return { status, msg: 'calendar permission not granted: sign out and sign in again, then tick the calendar checkbox' };
+  if (status === 403) return { status, msg: 'missing permission: this calendar is not shared with the signed-in Google account' };
   if (!status || status < 0 || (r && r.code === -1)) return { status: 0, msg: 'network error, check your connection' };
   return { status, msg: 'Google API error ' + status + (r && r.message ? ': ' + r.message : '') };
 }
