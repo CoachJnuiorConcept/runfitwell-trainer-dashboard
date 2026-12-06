@@ -371,6 +371,7 @@ details.adv[open] > summary { color: var(--ink); }
       <strong id="dateLabel"></strong>
     </div>
     <div class="group" role="group" aria-label="Filters">
+      <span class="chip warn" id="focusChip" hidden><span id="focusName"></span><button type="button" id="focusClear" title="Show all trainers" aria-label="Show all trainers" style="border:0;background:none;padding:0 0 0 4px;min-height:0;height:auto;cursor:pointer;color:inherit;font-size:14px;line-height:1">&#10005;</button></span>
       <input id="search" type="search" placeholder="Search trainer name" aria-label="Search trainers by name" autocomplete="off">
       <select id="typeFilter" aria-label="Filter by professional type"></select>
       <label class="chk"><input id="hideNoData" type="checkbox"> Hide trainers with no data</label>
@@ -821,7 +822,7 @@ const state = {
   lastUpdated: null, anyCached: false, loadSeq: 0, globalMsg: [],
   local: [], refreshing: false,   // local roster additions; silent token refresh in progress
   rosterLoaded: false, rosterSnapshot: null, rosterMsg: null,   // roster.json load state; snapshot guards admin saves
-  q: '', type: '', hideNoData: false
+  q: '', type: '', hideNoData: false, focusId: ''
 };
 let view = { vis: [], counts: [], all: [] };
 let tokenClient = null, googleReady = false, expiryTimer = null, refreshTimer = null;
@@ -1233,7 +1234,7 @@ async function adminVerify(id) {
 function adminViewAgenda(id) {
   const t = state.trainers.find(x => x.id === id);
   if (!t) return;
-  state.q = t.name; $('search').value = t.name;
+  state.focusId = t.id; state.q = ''; $('search').value = '';
   location.hash = '#availability';
   renderAll();
 }
@@ -1509,7 +1510,13 @@ function buildLiveVMs() {
       pending: !!(r && r.status === 'pending'), error: r && r.status === 'error' ? r.error : null };
   });
 }
+function clearFocus() { state.focusId = ''; }
 function applyFilters(vms) {
+  if (state.focusId) {
+    const one = vms.filter(v => v.id === state.focusId);
+    if (one.length) return one;
+    clearFocus();
+  }
   const q = state.q.trim().toLowerCase();
   // Overlap counts are computed from this filtered list only (search + type + hide-no-data).
   return vms.filter(v => (!q || v.name.toLowerCase().indexOf(q) !== -1) &&
@@ -1707,6 +1714,9 @@ function renderAll() {
   const all = buildLiveVMs();
   const vis = applyFilters(all);
   view = { all, vis, counts: countFree(vis, GRID) };
+  const fv = state.focusId && all.find(v => v.id === state.focusId);
+  $('focusChip').hidden = !fv;
+  if (fv) $('focusName').textContent = 'Showing: ' + fv.name;
   const reason = emptyReason();
   const landing = !$('hero').hidden;
   $('emptyMsg').hidden = !reason || landing;
@@ -1741,9 +1751,11 @@ async function init() {
   fillTypeSelects();
   renderAdminPanel();
 
-  $('search').addEventListener('input', e => { state.q = e.target.value; renderAll(); });
-  $('typeFilter').addEventListener('change', e => { state.type = e.target.value; renderAll(); });
-  $('hideNoData').addEventListener('change', e => { state.hideNoData = e.target.checked; renderAll(); });
+  $('search').addEventListener('input', e => { clearFocus(); state.q = e.target.value; renderAll(); });
+  $('typeFilter').addEventListener('change', e => { clearFocus(); state.type = e.target.value; renderAll(); });
+  $('hideNoData').addEventListener('change', e => { clearFocus(); state.hideNoData = e.target.checked; renderAll(); });
+  $('focusClear').addEventListener('click', () => { clearFocus(); renderAll(); });
+  $('navDash').addEventListener('click', () => { clearFocus(); renderAll(); });
   $('btnPrev').addEventListener('click', () => setDate(addDays(state.date, -1)));
   $('btnNext').addEventListener('click', () => setDate(addDays(state.date, 1)));
   $('btnToday').addEventListener('click', () => setDate(todayStr(TIMEZONE)));
@@ -1813,7 +1825,7 @@ async function init() {
     renderAdminPanel();
   });
   $('btnRows').addEventListener('click', () => { adminUi.rows = !adminUi.rows; lsSet('rfw.adminrows.v1', adminUi.rows); renderAdminPanel(); });
-  $('btnViewAll').addEventListener('click', () => { state.q = ''; $('search').value = ''; });
+  $('btnViewAll').addEventListener('click', () => { clearFocus(); state.q = ''; $('search').value = ''; });
   $('btnQuickToggle').addEventListener('click', () => toggleQuickAdd());
   $('btnQuickClose').addEventListener('click', () => toggleQuickAdd(false));
   $('qSeg').addEventListener('click', e => {
