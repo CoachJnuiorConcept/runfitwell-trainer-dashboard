@@ -652,9 +652,9 @@ details.adv[open] > summary { color: var(--ink); }
 // (A client ID is public by design; it is not a secret.)
 const CLIENT_ID = '570936489902-tfe08ehkirg98e327a3vr5vq71nkv46m.apps.googleusercontent.com';
 const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly'; // read-only
-const DAY_START_HOUR = 6;          // first column starts at 6 AM
-const DAY_END_HOUR = 22;           // last column ends at 10 PM
-const SLOT_MINUTES = 30;           // 32 columns for 6 AM - 10 PM
+const DAY_START_HOUR = 5.5;        // first column starts at 5:30 AM (fractions of an hour are allowed)
+const DAY_END_HOUR = 20;           // last column ends at 8 PM
+const SLOT_MINUTES = 30;           // 29 columns for 5:30 AM - 8 PM
 const CACHE_TTL_MINUTES = 15;      // localStorage cache lifetime per date + calendar
 const TIMEZONE = 'America/Los_Angeles';
 const OVERLAP_MIN = 2;             // a slot is an "overlap" when this many visible trainers are free
@@ -1563,6 +1563,7 @@ function applyFilters(vms) {
 function slotLabel(i) {
   const m = GRID.startMin + i * GRID.slotMin;
   if (m % 60 === 0) { const h = m / 60 % 24; return ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM'); }
+  if (i === 0) return fmtMin(m);
   return ':' + pad2(m % 60);
 }
 function stateWord(c) { return c === 'f' ? 'free' : c === 'b' ? 'busy' : 'no data'; }
