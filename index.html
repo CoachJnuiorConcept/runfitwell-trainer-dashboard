@@ -44,6 +44,11 @@ button.primary:hover:not(:disabled) { background: #3a4048; }
   border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
 .toolbar .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .datelabel { color: var(--muted); }
+#dateLabel { display: inline-block; font-weight: 700; }
+#dateLabel .dl-wd { display: inline-block; line-height: 1.4; padding: 2px 10px; border-radius: 999px; color: #fff; background: var(--dow, #147f48); box-shadow: 0 2px 6px color-mix(in srgb, var(--dow, #147f48) 35%, transparent); }
+#dateLabel .dl-d { color: var(--ink); }
+#dateLabel .dow-0 { --dow: #64748b; } #dateLabel .dow-1 { --dow: #147f48; } #dateLabel .dow-2 { --dow: #13789a; }
+#dateLabel .dow-3 { --dow: #4f46e5; } #dateLabel .dow-4 { --dow: #b1551c; } #dateLabel .dow-5 { --dow: #db2777; } #dateLabel .dow-6 { --dow: #0d9488; }
 label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .muted { color: var(--muted); }
 .banner { border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line); background: var(--panel); }
@@ -969,6 +974,12 @@ function fmtMin(m) {
   return ((h % 12) || 12) + ':' + pad2(mi) + ' ' + (h < 12 ? 'AM' : 'PM');
 }
 function fmtRange(a, b) { return fmtMin(a) + ' – ' + fmtMin(b); }
+function dateLabelHtml(dateStr) {
+  const label = fmtDateLabel(dateStr), cut = label.indexOf(', ');
+  if (cut < 0) return esc(label);
+  const dow = new Date(dateStr + 'T00:00:00Z').getUTCDay();
+  return '<span class="dl-wd dow-' + dow + '">' + esc(label.slice(0, cut)) + '</span><span class="dl-d">' + esc(label.slice(cut)) + '</span>';
+}
 function fmtDateLabel(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' })
@@ -2039,7 +2050,7 @@ function renderToolbarState() {
   $('hero').hidden = !landing;
   $('topbar').hidden = landing; $('toolbar').hidden = landing; $('legendBar').hidden = landing; $('trainerPanel').hidden = landing;
   $('legendMin').textContent = OVERLAP_THRESHOLD;
-  $('dateLabel').textContent = fmtDateLabel(state.date);
+  $('dateLabel').innerHTML = dateLabelHtml(state.date);
   {
     const max = maxDateStr(TIMEZONE);
     $('dateInput').value = state.date;
