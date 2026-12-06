@@ -11,11 +11,12 @@
    ========================================================================== */
 :root {
   --bg: #f5f6f7; --panel: #ffffff; --ink: #1f2328; --muted: #656d76; --line: #d8dce0;
-  --free: #8fd3a8; --free-dark: #0d6b3a;
-  --busy: #e8827d;
-  --none: #dcdfe3;
-  --now: #1f2328;
-  --namew: 168px; --slotw: 46px; --rowh: 40px;
+  --free: #ffffff; --free-dark: #0d6b3a;
+  --busy: #e2e8f0; --busy-block: #334155;
+  --none: #eef0f2;
+  --ovl: #fff1cc; --ovl-line: #f5b83d; --ovl-ink: #92400e;
+  --now: #dc2626;
+  --namew: 168px; --slotw: 56px; --rowh: 52px;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -47,17 +48,11 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer
 .banner ul { margin: 4px 0 0 18px; padding: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
 .legend .item { display: inline-flex; gap: 6px; align-items: center; }
-.sw { display: inline-block; width: 18px; height: 14px; border-radius: 3px; position: relative; border: 1px solid rgba(0,0,0,.12); }
-.sw.f { background: var(--free); } .sw.b { background: var(--busy); } .sw.n { background: var(--none); }
-.sw.ov { background: var(--free); border: 0; }
-.sw.ov::after, td.cell.f.ov::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--free-dark);
-  border-radius: 2px; pointer-events: none; animation: pulse 2.2s ease-in-out infinite; }
+.sw { display: inline-block; width: 18px; height: 14px; border-radius: 3px; position: relative; border: 1px solid rgba(0,0,0,.14); vertical-align: middle; }
+.sw.f { background: var(--free); } .sw.b { background: var(--busy-block); border-color: var(--busy-block); }
+.sw.n { background: repeating-linear-gradient(45deg, #eef0f2, #eef0f2 3px, #dfe2e6 3px, #dfe2e6 6px); }
+.sw.ov { background: var(--ovl); border-color: var(--ovl-line); }
 .sw.line { width: 2px; height: 16px; background: var(--now); border: 0; border-radius: 0; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-/* Respect reduced motion: keep the static distinct border, drop the pulse. */
-@media (prefers-reduced-motion: reduce) {
-  .sw.ov::after, td.cell.f.ov::after { animation: none; opacity: 1; }
-}
 
 /* ===== grid (desktop / tablet) ===== */
 .grid-scroll { overflow: auto; max-height: calc(100vh - 230px); min-height: 160px; background: var(--panel);
@@ -79,12 +74,43 @@ th.slot.half { font-weight: 400; }
 th.slot.hr { border-left: 1px solid var(--line); }
 th.slot.now, td.count.now { background: #e3e6ea; color: var(--ink); box-shadow: inset 0 -3px 0 var(--now); }
 td.count { text-align: center; font-size: 12px; color: var(--muted); }
-td.count.ov { color: var(--free-dark); font-weight: 700; background: #e6f5ec; }
-td.count.ov.now { background: #cfe9da; }
+td.count.ov { color: var(--ovl-ink); font-weight: 700; background: var(--ovl); }
+td.count.ov.now { background: #ffe8a8; }
 td.cell { height: var(--rowh); position: relative; }
-td.cell.f { background: var(--free); } td.cell.b { background: var(--busy); } td.cell.n { background: var(--none); }
-td.cell.hr { border-left: 1px solid rgba(0,0,0,.08); }
-td.cell.b { cursor: help; }
+td.cell.f { background: var(--free); } td.cell.b { background: var(--busy); }
+td.cell.n { background: repeating-linear-gradient(45deg, #f3f4f6, #f3f4f6 6px, #e6e8eb 6px, #e6e8eb 12px); }
+td.cell.f.ov { background: var(--ovl); box-shadow: inset 0 1px 0 var(--ovl-line), inset 0 -1px 0 var(--ovl-line); }
+td.cell.hr { border-left: 1px solid rgba(0,0,0,.10); }
+th.name[data-r] { cursor: pointer; }
+th.name[data-r]:hover { background: #f3f5f7; }
+.ev-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; }
+.evb { position: absolute; box-sizing: border-box; background: var(--busy-block); color: #fff; border: 1px solid #fff; border-radius: 7px;
+  padding: 3px 7px; overflow: hidden; cursor: pointer; font-size: 12px; line-height: 1.25; text-align: left; font-family: inherit; display: block; }
+.evb:hover, .evb:focus-visible { background: #1e293b; outline: 2px solid #0f172a; outline-offset: 1px; z-index: 3; }
+.evb .et { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evb .em { display: block; font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evb.small { padding: 1px 5px; }
+.evb.small .em { display: none; }
+.evb.allday { background: #475569; }
+.overlapbar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.overlapbar .ow { display: inline-flex; gap: 6px; align-items: center; background: var(--ovl); border: 1px solid var(--ovl-line); color: var(--ovl-ink); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
+.daypanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); z-index: 70; background: var(--panel); border-left: 1px solid var(--line);
+  box-shadow: -8px 0 30px rgba(16,24,40,.18); display: flex; flex-direction: column; }
+.daypanel[hidden] { display: none; }
+.daypanel header { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.daypanel header .hd { flex: 1; min-width: 0; }
+.daypanel header h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.daypanel header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.daypanel .close { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; font-size: 16px; line-height: 1; padding: 0; }
+.daypanel ul { list-style: none; margin: 0; padding: 12px 16px; overflow: auto; flex: 1; }
+.daypanel li { border-left: 4px solid var(--busy-block); background: #f8fafc; border-radius: 0 8px 8px 0; padding: 8px 10px; margin-bottom: 8px; }
+.daypanel li.allday { border-left-color: #64748b; }
+.daypanel .pt { font-size: 12px; color: var(--muted); font-weight: 600; }
+.daypanel .ptl { font-weight: 700; overflow-wrap: anywhere; }
+.daypanel .loc { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.daypanel li a { font-size: 12.5px; }
+.daypanel .none { color: var(--muted); padding: 16px; }
+
 .nowline { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--now); z-index: 2; pointer-events: none; }
 .nowline::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top-color: var(--now); border-bottom: 0; }
 .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; padding: 28px; text-align: center; color: var(--muted); }
@@ -95,11 +121,13 @@ td.cell.b { cursor: help; }
 .card h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .card p { margin: 2px 0; }
 .card .lbl { font-weight: 600; }
-.card .lbl.f { color: var(--free-dark); } .card .lbl.b { color: #a12b24; }
+.card .lbl.f { color: var(--free-dark); } .card .lbl.b { color: #334155; }
+.card ul.evs { margin: 2px 0 0 18px; padding: 0; }
+.card ul.evs li { margin-bottom: 2px; }
 .card .err { color: #9b2c26; }
 .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid transparent; }
 .badge.f { background: #e6f5ec; color: var(--free-dark); border-color: var(--free-dark); }
-.badge.b { background: #fdeceb; color: #a12b24; border-color: #a12b24; }
+.badge.b { background: #e2e8f0; color: #334155; border-color: #334155; }
 .badge.n { background: var(--none); color: var(--muted); }
 .overlaps { background: var(--panel); border: 2px solid var(--free-dark); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
 .overlaps h2 { margin: 0 0 4px; font-size: 15px; }
@@ -137,6 +165,7 @@ th.name .pill { display: table; margin-top: 1px; }
 @media (max-width: 639px) {
   .wrap { padding: 10px; }
   .grid-scroll { display: none; }
+  .overlapbar { display: none; }
   #mobileList { display: block; }
   :root { --namew: 130px; }
 }
@@ -375,6 +404,7 @@ details.adv[open] > summary { color: var(--ink); }
       <input id="search" type="search" placeholder="Search trainer name" aria-label="Search trainers by name" autocomplete="off">
       <select id="typeFilter" aria-label="Filter by professional type"></select>
       <label class="chk"><input id="hideNoData" type="checkbox"> Hide trainers with no data</label>
+      <label class="chk"><input id="hideTitles" type="checkbox"> Hide titles</label>
     </div>
     <div class="group" role="group" aria-label="Actions">
       <button id="btnRefresh" type="button">Refresh</button>
@@ -383,14 +413,15 @@ details.adv[open] > summary { color: var(--ink); }
   </section>
 
   <div class="legend" id="legendBar" aria-label="Legend">
-    <span class="item"><span class="sw f"></span> Free</span>
-    <span class="item"><span class="sw b"></span> Busy</span>
+    <span class="item"><span class="sw f"></span> Free (white)</span>
+    <span class="item"><span class="sw b"></span> Busy (dark block with title)</span>
+    <span class="item"><span class="sw ov"></span> <span id="legendMin">2</span>+ trainers free</span>
     <span class="item"><span class="sw n"></span> No data</span>
-    <span class="item"><span class="sw ov"></span> Overlap (<span id="legendMin">2</span>+ trainers free)</span>
     <span class="item"><span class="sw line"></span> Now</span>
-    <span class="item muted">Top row = number of trainers free</span>
+    <span class="item muted">Click a block or a name for details</span>
   </div>
 
+  <div class="overlapbar" id="overlapBar" aria-label="Times when several trainers are free"></div>
   <div id="emptyMsg" class="empty" hidden></div>
   <div class="grid-scroll" id="gridScroll" tabindex="0" aria-label="Availability grid, scrolls horizontally">
     <div class="grid-inner" id="gridInner"></div>
@@ -481,7 +512,7 @@ details.adv[open] > summary { color: var(--ink); }
     <p>The <code>CLIENT_ID</code> is public by design (it is visible in any web app that uses Google sign-in). Only the listed test users can sign in, and each person sees only the calendars that were shared with their own Google account. No secret is stored in this file or in <code>roster.json</code>. A GitHub token for the admin panel is typed by the admin and kept only in that admin's browser. Anyone who can read the repository can read <code>roster.json</code>.</p>
 
         <h2>Statuses</h2>
-    <p>A 30-minute slot is <b>busy</b> if any event overlaps it, except cancelled events, events marked "Free" (transparent) and events the trainer declined. All-day events make the whole day busy. A trainer with a failed or missing calendar shows <b>no data</b> (gray). <b>Overlap</b> = at least <code>OVERLAP_MIN</code> visible trainers free in the same slot.</p>
+    <p>A 30-minute slot is <b>busy</b> if any event overlaps it, except cancelled events, events marked "Free" (transparent) and events the trainer declined. All-day events make the whole day busy. Busy time is drawn as dark blocks with the event title and time; free time is white. A trainer with a failed or missing calendar shows <b>no data</b> (hatched gray). <b>Overlap</b> (amber) = at least <code>OVERLAP_MIN</code> visible trainers free in the same slot. Click a block or a trainer name to open that trainer's events for the day. Tick <b>Hide titles</b> to show only "Busy".</p>
   </article>
 </main>
 <main class="admin-shell" id="adminPanel" hidden aria-label="Admin">
@@ -609,6 +640,7 @@ details.adv[open] > summary { color: var(--ink); }
     </section>
   </div>
 </main>
+<aside class="daypanel" id="dayPanel" hidden aria-label="Day details"></aside>
 <div id="tooltip" role="tooltip" hidden></div>
 
 <script>
@@ -750,7 +782,9 @@ function normalizeEvent(item, dateStr, tz, calendarId) {
   } else return null;
   if (e <= 0 || s >= 1440) return null;
   const title = typeof item.summary === 'string' && item.summary.trim() ? item.summary.trim() : null;
-  return { s, e, t: title, ad };
+  const loc = typeof item.location === 'string' && item.location.trim() ? item.location.trim().slice(0, 200) : null;
+  const url = typeof item.htmlLink === 'string' && /^https:\/\//.test(item.htmlLink) ? item.htmlLink : null;
+  return { s, e, t: title, ad, l: loc, u: url };
 }
 // One char per slot: 'b' busy if any event overlaps the slot, otherwise 'f' free.
 function computeSlots(events, grid) {
@@ -822,7 +856,7 @@ const state = {
   lastUpdated: null, anyCached: false, loadSeq: 0, globalMsg: [],
   local: [], refreshing: false,   // local roster additions; silent token refresh in progress
   rosterLoaded: false, rosterSnapshot: null, rosterMsg: null,   // roster.json load state; snapshot guards admin saves
-  q: '', type: '', hideNoData: false, focusId: ''
+  q: '', type: '', hideNoData: false, focusId: '', hideTitles: false, panelId: ''
 };
 let view = { vis: [], counts: [], all: [] };
 let tokenClient = null, googleReady = false, expiryTimer = null, refreshTimer = null;
@@ -1546,7 +1580,7 @@ function renderGrid() {
   }
   h += '</tr></thead><tbody>';
   vis.forEach((v, r) => {
-    h += '<tr><th class="name" scope="row" title="' + esc(v.name + (v.error ? ' – ' + v.error : '')) + '"><span class="tn">' + esc(v.name) + '</span>' + (v.type ? '<span class="pill">' + esc(v.type) + '</span>' : '') +
+    h += '<tr><th class="name" scope="row" data-r="' + r + '" tabindex="0" title="' + esc(v.name + (v.error ? ' – ' + v.error : '')) + '"><span class="tn">' + esc(v.name) + '</span>' + (v.type ? '<span class="pill">' + esc(v.type) + '</span>' : '') +
       (v.error ? '<span class="te">⚠ ' + esc(v.error) + '</span>' : v.pending ? '<span class="te muted" style="color:var(--muted)">loading…</span>' : '') + '</th>';
     for (let i = 0; i < n; i++) {
       const c = v.slots[i], m = GRID.startMin + i * GRID.slotMin;
@@ -1558,8 +1592,89 @@ function renderGrid() {
     }
     h += '</tr>';
   });
-  h += '</tbody></table><div class="nowline" id="nowLine" hidden aria-hidden="true"></div>';
+  h += '</tbody></table><div class="ev-layer" id="evLayer"></div><div class="nowline" id="nowLine" hidden aria-hidden="true"></div>';
   $('gridInner').innerHTML = h;
+  layoutEvents();
+}
+
+/* ==========================================================================
+   EVENT BLOCKS: busy time drawn as dark blocks with title and time, like a calendar.
+   Positioned from the measured table cells, so it is redrawn whenever the grid becomes visible.
+   ========================================================================== */
+function evTitle(ev) { return state.hideTitles ? 'Busy' : (ev.t || 'Busy'); }
+function evTimeText(ev) { return ev.ad || (ev.s <= 0 && ev.e >= 1440) ? 'All day' : fmtRange(ev.s, ev.e); }
+function layoutEvents() {
+  const layer = $('evLayer'), inner = $('gridInner');
+  if (!layer || !inner) return;
+  layer.innerHTML = '';
+  const first = inner.querySelector('th.slot[data-i="0"]');
+  const rows = inner.querySelectorAll('tbody tr');
+  if (!first || !first.offsetWidth || !rows.length) return;
+  const ib = inner.getBoundingClientRect(), fr = first.getBoundingClientRect();
+  const x0 = fr.left - ib.left, slotW = fr.width, perMin = slotW / GRID.slotMin;
+  let h = '';
+  view.vis.forEach((v, r) => {
+    const tr = rows[r];
+    if (!tr || !v.events) return;
+    const rb = tr.getBoundingClientRect(), top = rb.top - ib.top, rowH = rb.height;
+    const evs = v.events.map(ev => ({ ev, s: Math.max(ev.s, GRID.startMin), e: Math.min(ev.e, GRID.endMin) }))
+      .filter(x => x.e > x.s || (x.ev.s === x.ev.e && x.s >= GRID.startMin && x.s < GRID.endMin))
+      .sort((a, b) => a.s - b.s || b.e - a.e);
+    const laneEnd = [];
+    evs.forEach(x => {
+      let l = laneEnd.findIndex(end => end <= x.s);
+      if (l === -1) { l = laneEnd.length; laneEnd.push(0); }
+      laneEnd[l] = Math.max(x.e, x.s + 1); x.lane = l;
+    });
+    const lanes = Math.max(1, laneEnd.length), pad = 3, lh = (rowH - pad * 2) / lanes;
+    evs.forEach(x => {
+      const left = x0 + (x.s - GRID.startMin) * perMin + 1, width = Math.max(8, (x.e - x.s) * perMin - 2);
+      const ytop = top + pad + x.lane * lh, height = lh - (lanes > 1 ? 2 : 0);
+      const small = height < 34 || width < 70;
+      const ad = x.ev.ad || (x.ev.s <= 0 && x.ev.e >= 1440);
+      const label = evTitle(x.ev) + ', ' + evTimeText(x.ev);
+      h += '<button type="button" class="evb' + (small ? ' small' : '') + (ad ? ' allday' : '') + '" data-r="' + r + '" style="left:' + left.toFixed(1) + 'px;top:' + ytop.toFixed(1) +
+        'px;width:' + width.toFixed(1) + 'px;height:' + height.toFixed(1) + 'px" title="' + esc(label) + '" aria-label="' + esc(v.name + ': ' + label) + '">' +
+        '<span class="et">' + esc(ad && x.ev.t && !state.hideTitles ? x.ev.t : evTitle(x.ev)) + '</span><span class="em">' + esc(evTimeText(x.ev)) + '</span></button>';
+    });
+  });
+  layer.innerHTML = h;
+}
+
+/* ==========================================================================
+   DAY PANEL: all events of one trainer for the selected date
+   ========================================================================== */
+function renderDayPanel() {
+  const el = $('dayPanel');
+  const v = state.panelId && view.all.find(x => x.id === state.panelId);
+  if (!v) { el.hidden = true; el.innerHTML = ''; state.panelId = ''; return; }
+  let body;
+  if (!v.events) body = '<div class="none">' + esc(v.error ? 'No calendar data: ' + v.error : v.pending ? 'Loading…' : 'No data for this date.') + '</div>';
+  else if (!v.events.length) body = '<div class="none">No events on this day. Free all day.</div>';
+  else body = '<ul>' + v.events.slice().sort((a, b) => a.s - b.s || a.e - b.e).map(ev => {
+    const ad = ev.ad || (ev.s <= 0 && ev.e >= 1440);
+    return '<li class="' + (ad ? 'allday' : '') + '"><div class="pt">' + esc(evTimeText(ev)) + '</div><div class="ptl">' + esc(evTitle(ev)) + '</div>' +
+      (!state.hideTitles && ev.l ? '<div class="loc">' + esc(ev.l) + '</div>' : '') +
+      (!state.hideTitles && ev.u ? '<a href="' + esc(ev.u) + '" target="_blank" rel="noopener">Open in Google Calendar</a>' : '') + '</li>';
+  }).join('') + '</ul>';
+  el.innerHTML = '<header><div class="hd"><h2>' + esc(v.name) + '</h2><div class="sub">' + esc(fmtDateLabel(state.date)) + (v.type ? ' · ' + esc(v.type) : '') +
+    '</div></div><button type="button" class="close" id="dayClose" aria-label="Close" title="Close">&#10005;</button></header>' + body;
+  el.hidden = false;
+}
+function openDayPanel(r) {
+  const v = view.vis[+r];
+  if (!v) return;
+  state.panelId = v.id;
+  renderDayPanel();
+}
+function closeDayPanel() { state.panelId = ''; renderDayPanel(); }
+function renderOverlapBar() {
+  const bar = $('overlapBar');
+  const wins = overlapWindows(view.vis, view.counts, OVERLAP_THRESHOLD, GRID);
+  if (!view.vis.length || !state.signedIn) { bar.innerHTML = ''; return; }
+  bar.innerHTML = wins.length
+    ? '<span>Shared free time:</span>' + wins.map(w => '<span class="ow">' + esc(fmtMin(w.from) + ' – ' + fmtMin(w.to)) + ' · ' + (w.min === w.max ? w.max : w.min + '–' + w.max) + ' free</span>').join('')
+    : '<span>No shared free time for these filters.</span>';
 }
 
 /* ==========================================================================
@@ -1586,7 +1701,7 @@ function renderMobile() {
     h += '<article class="card"><h3>' + esc(v.name) + (v.type ? ' <span class="pill">' + esc(v.type) + '</span>' : '') + ' <span class="badge" data-badge="' + esc(v.id) + '" hidden></span></h3>';
     if (v.error) h += '<p class="err">⚠ ' + esc(v.error) + '</p>';
     if (!v.hasData) h += '<p class="muted">' + (v.pending ? 'Loading…' : 'No data for this date.') + '</p>';
-    else h += '<p><span class="lbl f">Free:</span> ' + esc(rangesText(v.slots, 'f')) + '</p><p><span class="lbl b">Busy:</span> ' + esc(rangesText(v.slots, 'b')) + '</p>';
+    else h += '<p><span class="lbl f">Free:</span> ' + esc(rangesText(v.slots, 'f')) + '</p><p><span class="lbl b">Busy:</span> ' + (v.events && v.events.length ? '</p><ul class="evs">' + v.events.slice().sort((a, b) => a.s - b.s).map(ev => '<li><b>' + esc(evTimeText(ev)) + '</b> ' + esc(evTitle(ev)) + '</li>').join('') + '</ul>' : esc(rangesText(v.slots, 'b')) + '</p>');
     h += '</article>';
   });
   $('mobileList').innerHTML = h;
@@ -1724,6 +1839,8 @@ function renderAll() {
   $('gridScroll').hidden = !!reason;
   $('mobileList').hidden = !!reason;
   if (!reason) { renderGrid(); renderMobile(); updateNow(); }
+  renderOverlapBar();
+  renderDayPanel();
   hideTip();
   if (!$('adminPanel').hidden) renderAdminPanel();
 }
@@ -1856,6 +1973,7 @@ async function init() {
     $('adminMsg').textContent = '';
     renderAdminPanel();
     updateNow();
+    layoutEvents();
     window.scrollTo(0, 0);
     const route = adminRoute();
     const h = route && document.querySelector('[data-section="' + route + '"] h2');
@@ -1869,9 +1987,22 @@ async function init() {
   grid.addEventListener('mouseleave', hideTip);
   grid.addEventListener('focusin', e => { const td = e.target.closest('td.cell.b'); if (td) showTip(td); });
   grid.addEventListener('focusout', hideTip);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); if (state.panelId) closeDayPanel(); } });
   $('gridScroll').addEventListener('scroll', hideTip);
-  window.addEventListener('resize', updateNow);
+  window.addEventListener('resize', () => { updateNow(); layoutEvents(); });
+  state.hideTitles = lsGet('rfw.hidetitles.v1') === true;
+  $('hideTitles').checked = state.hideTitles;
+  $('hideTitles').addEventListener('change', e => { state.hideTitles = e.target.checked; lsSet('rfw.hidetitles.v1', state.hideTitles); renderAll(); });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.evb, th.name[data-r], td.cell.b');
+    if (b) openDayPanel(b.dataset.r);
+  });
+  grid.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const b = e.target.closest('th.name[data-r], td.cell.b');
+    if (b) { e.preventDefault(); openDayPanel(b.dataset.r); }
+  });
+  $('dayPanel').addEventListener('click', e => { if (e.target.closest('#dayClose')) closeDayPanel(); });
 
   renderAll();
   // Current-time marker: refresh every minute (and when the tab becomes visible again).
