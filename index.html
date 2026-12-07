@@ -731,6 +731,7 @@ td.count.ov, td.cell.f.ov { background: linear-gradient(180deg, #e4f7ec, #d9f2e4
       <li>Permission: <b>See all event details</b>.</li>
       <li><b>Finding the calendar ID:</b> it is usually the trainer's Gmail address. Otherwise open the same settings page and look under <b>Integrate calendar</b> &rarr; <b>Calendar ID</b>.</li>
     </ol>
+    <p><b>Central backend (optional):</b> when <code>BACKEND_URL</code> is set, a trainer only needs to share the calendar with <b>one</b> admin who has signed in once. Every admin then sees that trainer's full events. If the last admin who can read a calendar loses access (or is removed), that calendar disappears for everyone.</p>
     <p>The idea of a "project email" does not apply with OAuth (it is only for service accounts, which need a backend). If a trainer only shares <b>free/busy</b> information, events appear as "Busy" with no title and the tooltip shows just "Busy" and the time.</p>
 
     <h2>Security note</h2>
@@ -877,6 +878,10 @@ td.count.ov, td.cell.f.ov { background: linear-gradient(180deg, #e4f7ec, #d9f2e4
 // (A client ID is public by design; it is not a secret.)
 const CLIENT_ID = '570936489902-tfe08ehkirg98e327a3vr5vq71nkv46m.apps.googleusercontent.com';
 const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly'; // read-only
+// Central calendar backend. Empty = each person reads calendars with their own Google sign-in (trainers must share
+// with every user). Set it to the backend address (for example 'https://agenda.runfitwell.com', no trailing slash)
+// and trainers only need to share with ONE connected admin; every admin then sees them.
+const BACKEND_URL = '';
 const DAY_START_HOUR = 5.5;        // first column starts at 5:30 AM (fractions of an hour are allowed)
 const DAY_END_HOUR = 20;           // last column ends at 8 PM
 const SLOT_MINUTES = 30;           // 29 columns for 5:30 AM - 8 PM
@@ -898,6 +903,7 @@ const GAPI_SRC = 'https://apis.google.com/js/api.js';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
 const LS_TOKEN = 'rfw.token.v1';
+const LS_SESSION = 'rfw.session.v1';
 const LS_TRAINERS = 'rfw.trainers.v1';      // local additions only (the shared roster lives in roster.json)
 const LS_HINT = 'rfw.signedin.v1';          // remembers that this browser signed in before, to allow a silent refresh
 const SILENT_TIMEOUT_MS = 15000;
@@ -1112,7 +1118,41 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
+const AUTH_ERRORS = {
+  not_authorized: 'This Google account is not on the admin list. Ask Run to add it, then sign in again.',
+  no_refresh_token: 'Google did not grant offline access. Open myaccount.google.com/permissions, remove RunFitWell, then sign in again.',
+  calendar_scope_missing: 'The calendar permission was not ticked. Sign in again and tick the calendar box.',
+  cancelled: 'Sign-in was cancelled.', bad_state: 'Sign-in expired. Please try again.', google_error: 'Google rejected the sign-in. Please try again.'
+};
+function consumeSessionHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('session')) {
+    lsSet(LS_SESSION, { t: h.get('session'), exp: Number(h.get('exp')) || 0, email: h.get('email') || '' });
+    lsSet(LS_HINT, true);
+  } else if (!h.get('auth_error')) return;
+  const err = h.get('auth_error');
+  history.replaceState(null, '', location.pathname + location.search + '#availability');
+  if (err) setGlobalMsg(AUTH_ERRORS[err] || 'Sign-in failed (' + err + ').');
+}
+function restoreSession() {
+  const s = lsGet(LS_SESSION);
+  if (s && s.t && s.exp > Date.now() + 30000) {
+    state.signedIn = true; state.tokenExpiresAt = s.exp; state.sessionEmail = s.email || '';
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(onSessionExpired, Math.max(0, s.exp - Date.now() - 60000));
+    loadAll(false);
+    return;
+  }
+  localStorage.removeItem(LS_SESSION);
+  if (s) setGlobalMsg('Session expired, sign in again.');
+  renderAll();
+}
+async function initBackend() {
+  restoreSession();
+  loadScript(GIS_SRC).then(() => { googleReady = true; }).catch(() => { /* only needed for invite emails */ });
+}
 async function initGoogle() {
+  if (BACKEND_URL) { await initBackend(); return; }
   if (clientIdMissing()) {
     setGlobalMsg('CLIENT_ID is not set. Edit the CONFIGURATION block at the top of this file and paste your OAuth client ID (see the README below).');
     return;
@@ -1151,6 +1191,7 @@ function applyToken(t) {
 // Silent refresh: no UI if the user is still signed in to Google and already consented.
 // If the browser blocks it or Google needs interaction, we fall back to the Sign in button.
 function trySilentRefresh() {
+  if (BACKEND_URL) { refreshFailed(); return; }
   if (!tokenClient || state.refreshing) { if (!tokenClient) refreshFailed(); return; }
   state.refreshing = true;
   clearTimeout(refreshTimer);
@@ -1191,9 +1232,11 @@ function onSessionExpired() {
   state.signedIn = false;
   try { gapi.client.setToken(null); } catch (e) { /* ignore */ }
   localStorage.removeItem(LS_TOKEN);
+  if (BACKEND_URL) localStorage.removeItem(LS_SESSION);
   trySilentRefresh();
 }
 function signIn() {
+  if (BACKEND_URL) { location.href = BACKEND_URL + '/login?return=' + encodeURIComponent(location.origin + location.pathname); return; }
   if (clientIdMissing()) { setGlobalMsg('CLIENT_ID is not set. Edit the CONFIGURATION block at the top of this file (see the README below).'); return; }
   if (!tokenClient) { setGlobalMsg('Google sign-in is not ready yet. Wait a moment or reload the page.'); return; }
   state.refreshing = false;
@@ -1204,10 +1247,11 @@ function signOut() {
   try { if (t && t.access_token && window.google) google.accounts.oauth2.revoke(t.access_token, () => {}); } catch (e) { /* ignore */ }
   try { gapi.client.setToken(null); } catch (e) { /* ignore */ }
   localStorage.removeItem(LS_TOKEN);
+  localStorage.removeItem(LS_SESSION);
   localStorage.removeItem(LS_HINT);
   clearTimeout(expiryTimer); clearTimeout(refreshTimer);
   cacheClearAll();                          // do not leave calendar data behind after sign-out
-  state.signedIn = false; state.refreshing = false; state.results = {}; state.lastUpdated = null; state.anyCached = false;
+  state.signedIn = false; state.refreshing = false; state.results = {}; state.lastUpdated = null; state.anyCached = false; state.sessionEmail = '';
   setGlobalMsg(null);
   renderAll();
 }
@@ -1233,7 +1277,8 @@ function describeError(err) {
   const r = err && err.result && err.result.error;
   const status = (err && err.status) || (r && r.code) || 0;
   const reason = r && r.errors && r.errors[0] && r.errors[0].reason;
-  if (status === 404) return { status, msg: 'calendar not found or not shared with you' };
+  if (status === 404) return { status, msg: BACKEND_URL ? 'calendar not shared with any connected admin' : 'calendar not found or not shared with you' };
+  if (status === 429) return { status, msg: 'Google rate limit reached, try again in a minute' };
   if (status === 401) return { status, msg: 'session expired, sign in again' };
   if (status === 403 && /rateLimit|quota/i.test(reason || '')) return { status, msg: 'Google rate limit reached, try again in a minute' };
   if (status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(reason + ' ' + (r && r.message || ''))) return { status, msg: 'Google Calendar API is not enabled in the Google Cloud project' };
@@ -1242,9 +1287,20 @@ function describeError(err) {
   if (!status || status < 0 || (r && r.code === -1)) return { status: 0, msg: 'network error, check your connection' };
   return { status, msg: 'Google API error ' + status + (r && r.message ? ': ' + r.message : '') };
 }
+async function fetchEventsViaBackend(calendarId, timeMin, timeMax, date) {
+  const sess = lsGet(LS_SESSION);
+  const resp = await fetch(BACKEND_URL + '/events?' + new URLSearchParams({ cal: calendarId, timeMin, timeMax }),
+    { headers: { Authorization: 'Bearer ' + (sess && sess.t || '') }, cache: 'no-store' });
+  if (!resp.ok) throw { status: resp.status, result: { error: { code: resp.status } } };
+  const data = await resp.json();
+  const events = [];
+  for (const item of (data.items || [])) { const ev = normalizeEvent(item, date, TIMEZONE, calendarId); if (ev) events.push(ev); }
+  return events;
+}
 async function fetchEvents(calendarId, date) {
   const timeMin = new Date(zonedMidnightMs(date, TIMEZONE)).toISOString();
   const timeMax = new Date(zonedMidnightMs(addDays(date, 1), TIMEZONE)).toISOString();
+  if (BACKEND_URL) return fetchEventsViaBackend(calendarId, timeMin, timeMax, date);
   const events = [];
   let pageToken;
   do {
@@ -2060,7 +2116,7 @@ function renderToolbarState() {
     $('btnSignOut').hidden = !state.signedIn;
     $('btnRefresh').disabled = !state.signedIn;
     $('authStatus').textContent = state.signedIn
-      ? 'Signed in · session until ' + new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, timeStyle: 'short' }).format(new Date(state.tokenExpiresAt))
+      ? 'Signed in' + (state.sessionEmail ? ' as ' + state.sessionEmail : '') + ' · session until ' + new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, timeStyle: 'short' }).format(new Date(state.tokenExpiresAt))
       : state.refreshing ? 'Refreshing session…' : 'Not signed in';
     const pending = Object.keys(state.results).some(k => state.results[k].status === 'pending');
     $('lastUpdated').textContent = pending ? 'Loading…' : state.lastUpdated
@@ -2101,6 +2157,7 @@ function setDate(d) {
   if (!state.signedIn) renderAll();
 }
 async function init() {
+  if (BACKEND_URL) consumeSessionHash();
   state.date = todayStr(TIMEZONE);
   try { state.local = (lsGet(LS_TRAINERS) || []).filter(t => t && t.name && t.calendarId).map(t => ({ name: t.name, calendarId: t.calendarId, type: normalizeType(t.type) })); }
   catch (e) { state.local = []; }
